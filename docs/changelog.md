@@ -6,6 +6,10 @@ Catatan riwayat perubahan arsitektur, fitur, perbaikan bug, dan dokumentasi di r
 
 ## 2026-12-07
 
+- **Panduan Pengguna** membuka beranda ringkas dengan kategori, indeks, dan referensi. Satu pilihan membuka satu artikel atau jawaban. Kembali ke daftar memulihkan posisi dan fokus. Bantuan dari lima panel langsung menuju artikelnya dan menyediakan tombol kembali ke fitur asal.
+
+- **Panduan Pengguna** menampilkan hasil pencarian ringkas untuk artikel, bagian fitur, FAQ, tips, pintasan, dan privasi. Penulis dapat kembali ke hasil dengan kueri dan fokus yang sama. Pencarian mengenali bahasa tugas seperti “buat tokoh baru” dan “kembalikan versi bab”. Panduan juga menambahkan langkah mulai menulis, Catatan Novel, Moodboard, dan Graf Jejaring Lore.
+
 - **Faksi & Kelompok** menampilkan nama anggota yang terlibat dalam hubungan internal dan lintas faksi. Label hubungan Kanvas membuka bagian terkait di detail faksi, dan nama anggota membuka pratinjau Codex.
 
 - **Faksi & Kelompok** membuka detail entri Codex di tempat. Menutup detail mengembalikan posisi Kanvas atau Daftar dan panel anggota di ponsel.

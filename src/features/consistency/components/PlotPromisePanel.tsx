@@ -27,7 +27,7 @@ import { cn } from '@/src/lib/utils';
 
 interface PlotPromisePanelProps {
   projectId: number;
-  onOpenGuide: () => void;
+  onOpenGuide: (trigger: HTMLButtonElement) => void;
 }
 
 const IMPORTANCE_META: Record<PlotPromiseImportance, { label: string; cls: string }> = {
@@ -120,7 +120,7 @@ export function PlotPromisePanel({ projectId, onOpenGuide }: PlotPromisePanelPro
             <p><strong>Kapan dipakai?</strong> Saat kamu ingin melanjutkan sesuatu di bab lain. Misalnya, Raka menemukan surat dari ibunya dan belum berani membukanya.</p>
             <p><strong>Apa yang perlu dicatat?</strong> Pilih <b>Catat janji plot</b> dan tulis “Apa isi surat ibu Raka?” Kamu bisa menyimpannya meski belum tahu jawabannya.</p>
             <p><strong>Kapan kembali?</strong> Saat merencanakan bab berikutnya, lihat <b>Yang masih terbuka</b>. Setelah pembaca mengetahui isi surat itu, pilih <b>Tandai selesai</b>.</p>
-            <button onClick={onOpenGuide} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Janji Plot</button>
+            <button onClick={event => onOpenGuide(event.currentTarget)} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Janji Plot</button>
           </div>
         </details>
       </header>

@@ -73,6 +73,7 @@ export function StudioTabBar() {
             <button
               key={tab.mode}
               onClick={() => handleTabClick(tab)}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 "relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer",
                 isActive

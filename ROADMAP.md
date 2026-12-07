@@ -18,6 +18,8 @@ Belum ada paket implementasi berikutnya yang dijadwalkan.
 
 ## Verifikasi terbuka
 
+- **Panduan Pengguna.** [Implementasi Tahap 5 dan uji terarah](docs/reports/audits/2026-12-07-panduan-tahap-5.md) selesai. Audit akhir dan pengujian regresi yang lebih luas dilakukan setelah disetujui. Saat penulis mencoba kembali tugas yang menyulitkan, bandingkan jalur menemukan jawaban dan melanjutkan pekerjaan dengan Tahap 1 sebelum memutuskan rilis.
+
 Impor, simpan edit setelah muat ulang, Atlas, ekspor Markdown, dan
 pemulihan sudah lulus dengan proyek contoh **Lonceng Ketiga**.
 [Laporan verifikasi](docs/reports/audits/2026-12-05-verifikasi-roadmap.md)

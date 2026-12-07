@@ -46,6 +46,10 @@ try {
     localStorage.setItem('aether_view_mode', 'write');
   });
   const fixture = await seed.storageState({ indexedDB: true }); await seed.close();
+  const assets = readdirSync(path.join(root, 'dist/assets'));
+  const guideAsset = assets.find(file => /^GuidePanel-.*\.js$/.test(file));
+  assert.ok(guideAsset, 'Production Guide must have its own lazy asset');
+  const guideBytes = readFileSync(path.join(root, 'dist/assets', guideAsset));
   const samples = [];
   for (let index = 0; index < 5; index++) {
     const context = await browser.newContext({ storageState: fixture, serviceWorkers: 'block' });
@@ -57,13 +61,13 @@ try {
     const editorReadyMs = performance.now() - start;
     const metrics = (await session.send('Performance.getMetrics')).metrics;
     const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(item => ({ name: item.name, bytes: item.encodedBodySize })));
+    assert.ok(!resources.some(item => new URL(item.name).pathname.endsWith(`/${guideAsset}`)), 'Editor startup must not request Guide');
     samples.push({ editorReadyMs, scriptMs: metrics.find(item => item.name === 'ScriptDuration').value * 1000, jsBytes: resources.filter(item => item.name.endsWith('.js')).reduce((sum, item) => sum + item.bytes, 0) });
     await context.close();
   }
   const html = readFileSync(path.join(root, 'dist/index.html'), 'utf8');
   const entry = html.match(/src="([^"]+\.js)"/)[1];
   const entryBytes = readFileSync(path.join(root, 'dist', entry));
-  const assets = readdirSync(path.join(root, 'dist/assets'));
   const worker = assets.find(file => /^contextWorker-.*\.js$/.test(file));
   const report = {
     label: process.argv.find(arg => arg.startsWith('--label='))?.slice(8) || 'working-tree',
@@ -71,6 +75,7 @@ try {
     node: process.version, chromium: browser.version(), fixtureWords: 3000,
     conditions: '5 fresh isolated contexts, localhost, unthrottled, service worker blocked for startup timings; same synthetic IndexedDB fixture',
     entryBytes: entryBytes.length, entryGzipBytes: gzipSync(entryBytes).length,
+    guideBytes: guideBytes.length, guideGzipBytes: gzipSync(guideBytes).length,
     contextWorkerBytes: statSync(path.join(root, 'dist/assets', worker)).size,
     samples, medianEditorReadyMs: median(samples.map(sample => sample.editorReadyMs)), medianScriptMs: median(samples.map(sample => sample.scriptMs)), medianJsBytes: median(samples.map(sample => sample.jsBytes)),
   };
@@ -86,6 +91,23 @@ try {
     });
     await context.setOffline(true);
     await page.reload(); await page.locator('.tiptap[contenteditable="true"]').waitFor();
+    const guideStart = performance.now();
+    await page.getByRole('button', { name: 'Panduan Penggunaan' }).click();
+    const guideInput = page.getByRole('searchbox', { name: 'Cari di Panduan' });
+    await guideInput.waitFor();
+    const guideReadyMs = performance.now() - guideStart;
+    const searchStart = performance.now();
+    await guideInput.fill('restore');
+    const guideResult = page.getByRole('region', { name: 'Hasil pencarian' }).getByRole('button').first();
+    await guideResult.waitFor();
+    const guideResultsMs = performance.now() - searchStart;
+    await guideResult.click();
+    await page.getByRole('heading', { name: 'Cadangan dan pemulihan ruang kerja', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Kembali ke hasil pencarian' }).click();
+    await guideResult.and(page.locator(':focus')).waitFor();
+    await page.getByRole('button', { name: 'Menulis', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Ruang Kerja' }).getByRole('button', { name: 'Editor', exact: true }).click();
+    await page.locator('.tiptap[contenteditable="true"]').waitFor();
     const workerResult = await page.evaluate(async workerPath => {
       const worker = new Worker(workerPath, { type: 'module' });
       try {
@@ -144,6 +166,7 @@ try {
     await page.getByText('1000 kecocokan di 1 bab', { exact: true }).waitFor();
     report.offline = {
       controlledReload: true, nativeWorkerTokens: workerResult, backupWorker: backupResult,
+      guide: { restoreAnswerAndFocus: true, guideReadyMs, guideResultsMs },
       lazyExportDownload: downloads.md, manuscriptDownloads: downloads, chapterReplacePreviewMatches: 1000,
     };
     await context.close();

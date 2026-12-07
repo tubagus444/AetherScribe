@@ -19,7 +19,7 @@ import { cn } from '@/src/lib/utils';
 
 interface ProseReportPanelProps {
   projectId: number;
-  onOpenGuide: () => void;
+  onOpenGuide: (trigger: HTMLButtonElement) => void;
 }
 
 // --- Persistensi hasil terakhir (localStorage, per-proyek) ---
@@ -126,7 +126,7 @@ export function ProseReportPanel({ projectId, onOpenGuide }: ProseReportPanelPro
           <Gauge size={14} />
           <span>Analitik Prosa</span>
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 data-guide-return-heading tabIndex={-1} className="text-3xl md:text-4xl font-serif text-slate-900 dark:text-slate-100 tracking-tight">
           Gaya Prosa
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed">
@@ -135,7 +135,7 @@ export function ProseReportPanel({ projectId, onOpenGuide }: ProseReportPanelPro
         <details className="text-sm space-y-2">
           <summary className="cursor-pointer font-semibold">Cara menggunakan</summary>
           <p>Pilih bahasa naskah, lalu tekan Analisis Prosa. Mulai dari satu pasangan kata berulang dan pilih Lihat di naskah untuk membaca kalimatnya. Setelah menyunting, tekan Analisis Ulang untuk memperbarui hasil.</p>
-          <button onClick={onOpenGuide} className="text-indigo-600 underline">Baca panduan lengkap Gaya Prosa</button>
+          <button onClick={event => onOpenGuide(event.currentTarget)} className="text-indigo-600 underline">Baca panduan lengkap Gaya Prosa</button>
         </details>
       </header>
 

@@ -28,12 +28,15 @@ for (const width of [1280, 390]) {
     await help.click();
     await expect(page.getByText('Baca panduan lengkap Kontinuitas')).toBeHidden();
     await help.click();
-    await page.getByRole('button', { name: 'Baca panduan lengkap Kontinuitas' }).click();
-    const topic = page.getByRole('button', { name: /^Peta Kontinuitas/, expanded: true });
+    const guideTrigger = page.getByRole('button', { name: 'Baca panduan lengkap Kontinuitas' });
+    await guideTrigger.click();
+    const topic = page.getByRole('heading', { name: /^Peta Kontinuitas/, level: 1 });
+    await expect(topic).toBeFocused();
     await expect(topic).toBeInViewport();
     await page.getByText('Apa bedanya “Sengaja” dan “Abaikan”?', { exact: true }).click();
     await expect(page.getByText(/Pilih “Sengaja” ketika kamu sudah memeriksa/)).toBeVisible();
-    await topic.locator('..').getByRole('button', { name: 'Buka', exact: true }).click();
+    await page.getByRole('button', { name: 'Kembali ke Peta Kontinuitas', exact: true }).click();
+    await expect(guideTrigger).toBeFocused();
     const last = page.getByRole('button', { name: 'Buka Bab 6 · Kepulangan' });
     await expect(first).toBeVisible();
     await expect(last).toBeVisible();

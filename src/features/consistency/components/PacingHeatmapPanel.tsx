@@ -24,7 +24,7 @@ import { cn } from '@/src/lib/utils';
 
 interface PacingHeatmapPanelProps {
   projectId: number;
-  onOpenGuide: () => void;
+  onOpenGuide: (trigger: HTMLButtonElement) => void;
 }
 
 // Ramp "panas": tenang (biru) → tegang (merah). Konsisten light/dark.
@@ -63,7 +63,7 @@ export function PacingHeatmapPanel({ projectId, onOpenGuide }: PacingHeatmapPane
           <Activity size={14} />
           <span>Heatmap Tensi</span>
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 data-guide-return-heading tabIndex={-1} className="text-3xl md:text-4xl font-serif text-slate-900 dark:text-slate-100 tracking-tight">
           Tensi &amp; Pacing
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base max-w-2xl leading-relaxed">
@@ -73,7 +73,7 @@ export function PacingHeatmapPanel({ projectId, onOpenGuide }: PacingHeatmapPane
           <summary className="cursor-pointer font-semibold">Cara menggunakan</summary>
           <p>Baca grafik dari kiri ke kanan sesuai urutan bab. Batang yang lebih tinggi menunjukkan ketegangan yang lebih tinggi.</p>
           <p>Di bagian Tensi per bab, pilih tingkat 1–5 untuk mencatat penilaianmu. Pilih Otomatis untuk kembali memakai perkiraan dari panjang kalimat, dialog, dan tanda baca.</p>
-          <button onClick={onOpenGuide} className="font-semibold text-indigo-600 underline">Baca panduan lengkap Heatmap</button>
+          <button onClick={event => onOpenGuide(event.currentTarget)} className="font-semibold text-indigo-600 underline">Baca panduan lengkap Heatmap</button>
         </details>
       </header>
 

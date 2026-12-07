@@ -268,7 +268,7 @@ fokus ke kursor atau seleksi editor aktif.
 
 ## Janji Plot (Chekhov's Gun & Payoff)
 - Topik Janji Plot di Panduan mengikuti contoh surat Raka dari pencatatan hingga pengungkapan. Pertanyaan yang dapat dibuka membahas pilihan detail, cara kerja pencocokan, jeda penyebutan, dan urutan petunjuk.
-- **Cara menggunakan** di kepala panel tersedia juga setelah daftar terisi. Buka **Baca panduan lengkap Janji Plot** untuk langsung membaca topiknya di Panduan. Pilih **Buka** di kartu panduan untuk kembali ke formulir dengan isian yang sama.
+- **Cara menggunakan** di kepala panel tersedia juga setelah daftar terisi. Pilih **Baca panduan lengkap Janji Plot** untuk membuka artikelnya. Pilih **Kembali ke Janji Plot** untuk melanjutkan formulir dengan isian yang sama.
 - **Deskripsi:** Catatan untuk hal yang ingin dilanjutkan di bab lain. Pilih **Catat janji plot**, tulis satu kalimat, lalu simpan. Panel membuka daftar **Yang masih terbuka**. Penulis memilih **Tandai selesai** ketika cerita sudah memberi jawaban dan dapat membuka kembali catatan melalui daftar **Ditutup**.
 - **Pelacakan opsional:** Buka **Atur pelacakan dan detail** untuk memilih bab awal, kata kunci atau entri Codex. Filter **Lama tanpa penyebutan** menampilkan catatan terbuka yang dilacak dan belum pernah cocok atau sudah beberapa bab tanpa kecocokan.
 - **File terkait:** `src/features/consistency/components/PlotPromisePanel.tsx`, `src/lib/plotPromises.ts`
@@ -311,7 +311,7 @@ Komponen `NameIdeas.tsx` memakai generator bunyi di `src/lib/nameForge.ts`. Entr
 ---
 
 ## Peta Kontinuitas (Continuity Dashboard & Triase)
-- **Cara menggunakan** menjelaskan kapan memindai, cara membaca temuan, dan pilihan setelah meninjau bab. **Baca panduan lengkap Kontinuitas** langsung membuka contoh dan pertanyaan terkait. Tombol **Buka** pada topik itu mengembalikan penulis ke hasil pemindaian yang sama.
+- **Cara menggunakan** menjelaskan kapan memindai, cara membaca temuan, dan pilihan setelah meninjau bab. **Baca panduan lengkap Kontinuitas** langsung membuka contoh dan pertanyaan terkait. **Kembali ke Peta Kontinuitas** mengembalikan penulis ke hasil pemindaian yang sama.
 - Kartu temuan menyebut bukti dari naskah, Codex, atau Linimasa. Untuk jeda penyebutan, tombol membuka kedua bab yang mengapit jeda. Pada relasi, tombol membuka bab pertama dengan kecocokan untuk masing-masing tokoh. Penulis dapat menandai pola yang disengaja atau mengabaikannya.
 - **Deskripsi:** Dasbor audit konsistensi naskah komprehensif yang memvalidasi kemunculan karakter, urutan waktu linimasa, janji plot tertidur, dan entitas yatim piatu.
 - **File terkait:** `src/features/consistency/components/ContinuityDashboard.tsx`, `src/lib/continuity.ts`, `src/hooks/usePresenceIndex.ts`
@@ -954,11 +954,36 @@ Konflik dengan cadangan Drive yang lebih baru perlu persetujuan di dialog aplika
 
 ---
 
+## Panduan Pengguna dan pencarian bantuan
+
+Buka **Panduan Penggunaan** dari footer sidebar. Pilih kategori untuk
+menelusuri judul, buka indeks **Semua topik**, atau pilih referensi fitur kecil,
+tips, pintasan dan gestur, serta privasi dan data. Pilih satu judul untuk
+membaca isinya. Tombol kembali memulihkan baris dan posisi daftar yang dibuka.
+
+Ketik nama fitur, kebutuhan, atau pintasan untuk mencari di seluruh Panduan,
+termasuk ketika membuka kategori. Pencarian lokal mencakup artikel, bagian
+fitur, FAQ, tips, pintasan, dan privasi. Hasil menunjukkan judul, lokasi,
+dan cuplikan. **Kembali ke hasil pencarian** memulihkan kueri, fokus, dan
+posisi daftar. **Bersihkan pencarian** menampilkan daftar asal.
+
+Coba **buat karakter**, **hemat token**, atau **festival** untuk langsung
+membaca langkah yang terkait. **Backup**, **restore**, dan **pemulihan**
+menemukan panduan cadangan. Riwayat Versi berlaku untuk satu bab, impor novel
+menambahkan proyek, dan pemulihan ruang kerja mengganti isi ruang kerja
+setelah penulis mengonfirmasi tindakan di Pengaturan.
+
+Bagian **Cara menggunakan** pada Janji Plot, Kontinuitas, Cek AI, Gaya Prosa,
+dan Heatmap langsung membuka artikel masing-masing. Pilih **Kembali ke**
+di bagian atas untuk kembali ke fitur asal. Saat proyek berganti, aplikasi
+membuka Editor dan Panduan dimulai dari beranda ketika dibuka kembali.
+Pintasan `Ctrl+K` membuka Pencarian Global untuk data novel.
+
 ## Pengecek Kontinuitas & Audit Konsistensi Batch (Prompt Caching)
 - Buku Cerita menampilkan **Aturan tambahan** selama ada aturan khusus yang berisi teks. Mengosongkan isi lalu menyimpannya menyembunyikan aturan dari panel dan mengecualikannya dari pembanding Cek AI.
 - Pada pratinjau, **Lihat di Buku Cerita** membuka sumber proyek. Bagian **Aturan tambahan** menampilkan aturan di luar kolom bawaan, termasuk aturan dari impor. **Simpan aturan** lalu **Kembali ke Cek AI** memperbarui pratinjau. Hitungan isian memakai penyaringan nilai yang sama dengan konteks AI, termasuk mengabaikan pilihan genre atau nada yang kosong. Hasil pemeriksaan lama tetap merujuk pada konteks saat pemeriksaan dijalankan.
 - Cek AI menampilkan panjang teks dan data proyek yang tersedia. Tiap permintaan membaca satu bab, maksimal 48.000 karakter awal. Kartu membedakan kutipan yang cocok dengan teks permintaan dari kutipan yang belum cocok. Tombol untuk membuka kutipan tersedia saat cocok. Pembanding ditampilkan bersama jenis sumber jika kutipannya ditemukan di bagian konteks yang sesuai. Kecocokan teks tetap memerlukan penilaian penulis atas maknanya.
-- **Cara menggunakan** membuka contoh dan topik Cek AI di Panduan. Tombol **Buka** pada topik mengembalikan hasil yang sedang ditinjau.
+- **Cara menggunakan** membuka contoh dan topik Cek AI di Panduan. **Kembali ke Cek AI** mengembalikan hasil yang sedang ditinjau.
 - **Deskripsi:** Pengecekan konsistensi naskah dengan AI terhadap Story Bible, Codex Lore, Relasi Karakter, dan Linimasa Peristiwa. Menyediakan mode pemeriksaan bab tunggal dan mode **Audit Batch** (antrian berurutan untuk banyak bab sekaligus).
 - **File terkait:** `src/features/consistency/components/ConsistencyPanel.tsx`, `src/services/ai/index.ts`, `src/lib/timelineSummary.ts`
 - **Tabel DB:** `chapters`, `codex`, `bible`, `relationships`, `timeline`

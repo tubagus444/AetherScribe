@@ -25,7 +25,7 @@ import { TriageStatus } from '@/src/types';
 
 interface ContinuityDashboardProps {
   projectId: number;
-  onOpenGuide: () => void;
+  onOpenGuide: (trigger: HTMLButtonElement) => void;
 }
 
 const CHECK_META: Record<ContinuityCheck, { label: string; icon: React.ReactNode }> = {
@@ -116,7 +116,7 @@ export function ContinuityDashboard({ projectId, onOpenGuide }: ContinuityDashbo
             <p><strong>Kapan dipakai?</strong> Setelah menulis beberapa bab atau memindahkan adegan, pilih <b>Pindai Kontinuitas</b>.</p>
             <p><strong>Apa arti temuannya?</strong> Misalnya, nama Kael terdeteksi di Bab 1 dan 6. Kalau ia dipanggil “Ayah” di Bab 2–5, pemindaian bisa melewatkan penyebutan itu.</p>
             <p><strong>Apa yang perlu dilakukan?</strong> Buka bab pada kartu untuk membaca adegannya. Pilih <b>Sengaja</b> jika pola itu sesuai ceritamu. Setelah memperbaiki naskah atau catatan, pindai kembali.</p>
-            <button onClick={onOpenGuide} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Kontinuitas</button>
+            <button onClick={event => onOpenGuide(event.currentTarget)} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Kontinuitas</button>
           </div>
         </details>
       </header>

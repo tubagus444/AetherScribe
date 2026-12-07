@@ -4,50 +4,16 @@
  *
  * Menambah fitur baru = tambahkan satu objek ke FEATURES (atau SMALL_FEATURES untuk
  * fitur mikro). Isi:
- *   - what   : ringkasan 1 kalimat (tampil sebagai pembuka saat kartu dibuka)
+ *   - what   : ringkasan 1 kalimat (tampil sebagai pembuka artikel)
  *   - steps  : "Cara pakai" langkah demi langkah
  *   - detail : "Detail & catatan" — nuansa, jebakan, kaitan antar-fitur, hal kecil
  *   - tip    : catatan hemat token (opsional)
  *   - view   : mengaktifkan tombol "Buka <panel>"; actionKey untuk fitur berupa modal
  */
 
-import {
-  type LucideIcon,
-  Book, FileText, Database, LayoutList, Share2, Zap, Cpu, Target, Key,
-  Sparkles, Coins, Lightbulb, ReplaceAll, History, CalendarClock, CalendarDays, UserSearch,
-  MessagesSquare, Gauge, Cloud, FileDown, Wand2, AtSign, Layers, Radar, Activity,
-  BarChart3, ScanSearch, SpellCheck, Hammer, StickyNote, ShieldCheck, Library, Crosshair,
-  ClipboardPaste, EyeOff, Waypoints, SlidersHorizontal, ClipboardList, Flame, Users,
-  Map as MapIcon,
-} from 'lucide-react';
-import { ViewMode } from '@/src/types';
+import type { ViewMode } from '@/src/types';
 
 export type GroupId = 'write' | 'world' | 'analysis' | 'ai' | 'output';
-export type ColorKey =
-  | 'indigo' | 'amber' | 'teal' | 'emerald' | 'lime' | 'rose' | 'sky'
-  | 'violet' | 'green' | 'purple' | 'fuchsia' | 'yellow' | 'slate' | 'cyan'
-  | 'blue' | 'orange';
-
-// Kelas Tailwind harus utuh (tidak boleh dirakit dinamis) agar tidak ter-purge.
-export const PALETTE: Record<ColorKey, { icon: string; tint: string }> = {
-  indigo:  { icon: 'text-indigo-500',  tint: 'bg-indigo-50 dark:bg-indigo-500/10' },
-  amber:   { icon: 'text-amber-500',   tint: 'bg-amber-50 dark:bg-amber-500/10' },
-  teal:    { icon: 'text-teal-500',    tint: 'bg-teal-50 dark:bg-teal-500/10' },
-  emerald: { icon: 'text-emerald-500', tint: 'bg-emerald-50 dark:bg-emerald-500/10' },
-  lime:    { icon: 'text-lime-600',    tint: 'bg-lime-50 dark:bg-lime-500/10' },
-  rose:    { icon: 'text-rose-500',    tint: 'bg-rose-50 dark:bg-rose-500/10' },
-  sky:     { icon: 'text-sky-500',     tint: 'bg-sky-50 dark:bg-sky-500/10' },
-  violet:  { icon: 'text-violet-500',  tint: 'bg-violet-50 dark:bg-violet-500/10' },
-  green:   { icon: 'text-green-600',   tint: 'bg-green-50 dark:bg-green-500/10' },
-  purple:  { icon: 'text-purple-500',  tint: 'bg-purple-50 dark:bg-purple-500/10' },
-  fuchsia: { icon: 'text-fuchsia-500', tint: 'bg-fuchsia-50 dark:bg-fuchsia-500/10' },
-  yellow:  { icon: 'text-yellow-500',  tint: 'bg-yellow-50 dark:bg-yellow-500/10' },
-  slate:   { icon: 'text-slate-500',   tint: 'bg-slate-100 dark:bg-slate-500/10' },
-  cyan:    { icon: 'text-cyan-500',    tint: 'bg-cyan-50 dark:bg-cyan-500/10' },
-  blue:    { icon: 'text-blue-500',    tint: 'bg-blue-50 dark:bg-blue-500/10' },
-  orange:  { icon: 'text-orange-500',  tint: 'bg-orange-50 dark:bg-orange-500/10' },
-};
-
 export interface Feature {
   id: string;
   group: GroupId;
@@ -56,34 +22,38 @@ export interface Feature {
   what: string;           // apa gunanya (ringkas)
   steps: string[];        // cara pakai
   detail?: string[];      // detail & catatan mendalam
-  questions?: { question: string; answer: string }[];
+  aliases?: string[];
+  questions?: { id: string; question: string; answer: string }[];
   tip?: string;           // tips hemat token (opsional)
-  Icon: LucideIcon;
-  color: ColorKey;
   view?: ViewMode;        // untuk tombol "Buka <panel>"
   actionKey?: 'replace' | 'export' | 'project'; // fitur berupa modal
   openLabel?: string;
 }
 
 export interface SmallFeature {
+  id: string;
+  parentId: string;
+  aliases?: string[];
+  openParent?: boolean;
   title: string;
   where: string;
   desc: string;
 }
 
-export const GROUPS: { id: GroupId; title: string; subtitle: string; Icon: LucideIcon; color: string }[] = [
-  { id: 'write',    title: 'Menulis & Editor',        subtitle: 'Kanvas utama dan semua alat penyuntingan.',                Icon: FileText,    color: 'bg-indigo-600' },
-  { id: 'world',    title: 'Dunia, Lore & Codex',     subtitle: 'Bangun kanon cerita: karakter, tempat, aturan.',           Icon: Database,    color: 'bg-emerald-600' },
-  { id: 'analysis', title: 'Analisis & Konsistensi',  subtitle: 'Deteksi plot hole & analitik naskah — sebagian nol token.', Icon: ShieldCheck, color: 'bg-green-600' },
-  { id: 'ai',       title: 'AI & Asisten',            subtitle: 'Partner kreatif, otomasi, dan pengaturan kecerdasan.',     Icon: Wand2,       color: 'bg-purple-600' },
-  { id: 'output',   title: 'Progres, Data & Ekspor',  subtitle: 'Lacak target, cadangkan, dan terbitkan.',                  Icon: FileDown,    color: 'bg-orange-600' },
+export const GROUPS: { id: GroupId; title: string; subtitle: string }[] = [
+  { id: 'write',    title: 'Menulis & Editor',        subtitle: 'Kanvas utama dan semua alat penyuntingan.' },
+  { id: 'world',    title: 'Dunia, Lore & Codex',     subtitle: 'Bangun kanon cerita: karakter, tempat, aturan.' },
+  { id: 'analysis', title: 'Analisis & Konsistensi',  subtitle: 'Deteksi plot hole & analitik naskah — sebagian nol token.' },
+  { id: 'ai',       title: 'AI & Asisten',            subtitle: 'Partner kreatif, otomasi, dan pengaturan kecerdasan.' },
+  { id: 'output',   title: 'Progres, Data & Ekspor',  subtitle: 'Lacak target, cadangkan, dan terbitkan.' },
 ];
 
 export const FEATURES: Feature[] = [
   // ── MENULIS & EDITOR ───────────────────────────────────────────────────────
   {
-    id: 'editor', group: 'write', Icon: FileText, color: 'indigo', view: 'write',
+    id: 'editor', group: 'write', view: 'write',
     title: 'Editor & Magic Edit (Tanya AI)',
+    aliases: ['ubah kalimat', 'sunting kalimat'],
     where: 'Menu: Editor',
     what: 'Kanvas rich-text bebas distraksi. Menyorot teks memunculkan menu mengambang yang jadi pusat semua aksi: AI, konsistensi, dan catatan.',
     steps: [
@@ -103,7 +73,7 @@ export const FEATURES: Feature[] = [
     tip: 'Magic Edit hanya memproses teks yang disorot — sorot seperlunya untuk menghemat token. Instruksi eksplisit ("dalam 50 kata") menekan panjang output.',
   },
   {
-    id: 'mentions', group: 'write', Icon: AtSign, color: 'amber', view: 'write',
+    id: 'mentions', group: 'write', view: 'write',
     title: 'Mentions (@) & Sorotan Codex',
     where: 'Di dalam Editor',
     what: 'Cara tercepat mengarahkan perhatian AI ke karakter/lore tertentu tanpa keluar dari layar ketik.',
@@ -120,7 +90,7 @@ export const FEATURES: Feature[] = [
     tip: '@mention adalah cara paling terfokus menyuntik konteks: AI hanya membaca profil yang Anda tunjuk, bukan seluruh dunia — hemat token sekaligus akurat.',
   },
   {
-    id: 'revision-notes', group: 'write', Icon: StickyNote, color: 'amber', view: 'write',
+    id: 'revision-notes', group: 'write', view: 'write',
     title: 'Catatan Revisi (margin notes)',
     where: 'Editor: tombol "Catatan" di menu seleksi → panel "Catatan Revisi"',
     what: 'Tempel catatan pada bagian teks tertentu ("perbaiki tempo di sini", "cek nama") tanpa mengotori naskah. Cocok untuk pass revisi.',
@@ -137,7 +107,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'inline-consistency', group: 'write', Icon: SpellCheck, color: 'violet', view: 'write',
+    id: 'inline-consistency', group: 'write', view: 'write',
     title: 'Konsistensi Inline (garis bawah)',
     where: 'Di dalam Editor',
     what: 'Menandai potensi kontradiksi & salah-eja langsung di bawah teks. Merah menandai kandidat salah eja nama, teal menandai glosarium, dan ungu menandai kutipan dari pemeriksaan AI.',
@@ -155,7 +125,7 @@ export const FEATURES: Feature[] = [
     tip: 'Biarkan mode otomatis mati; jalankan "Cek Konsistensi" hanya pada paragraf yang Anda ragukan. Itu memberi kendali penuh atas token.',
   },
   {
-    id: 'replace', group: 'write', Icon: ReplaceAll, color: 'sky', actionKey: 'replace', openLabel: 'Buka Ganti Global',
+    id: 'replace', group: 'write', actionKey: 'replace', openLabel: 'Buka Ganti Global',
     title: 'Cari & Ganti Seluruh Naskah',
     where: 'Ikon ⇄ di bilah atas (Header)',
     what: 'Ganti sebuah kata/nama di SEMUA bab sekaligus — bukan hanya bab yang sedang dibuka.',
@@ -171,9 +141,9 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'search-scene', group: 'write', Icon: ScanSearch, color: 'cyan', view: 'search',
+    id: 'search-scene', group: 'write', view: 'search',
     title: 'Cari Adegan (pencarian semantik)',
-    where: 'Menu: Cari Adegan',
+    where: 'Analisis & Naskah ? Cari Adegan',
     what: 'Temukan adegan berdasarkan MAKNA, bukan kata persis — mis. "protagonis merasa dikhianati" walau kata itu tak muncul. Nol token.',
     steps: [
       'Kali pertama: klik "Bangun indeks". Aplikasi meng-embed adegan naskah secara lokal (progress bar muncul; tanpa token AI).',
@@ -189,8 +159,9 @@ export const FEATURES: Feature[] = [
     tip: 'Sepenuhnya lokal & gratis token — pakai sebebasnya. Kualitas hasil ikut membaik setelah indeks diperbarui.',
   },
   {
-    id: 'snapshots', group: 'write', Icon: History, color: 'teal', view: 'write',
+    id: 'snapshots', group: 'write', view: 'write',
     title: 'Snapshots (Riwayat Versi)',
+    aliases: ['kembalikan versi bab', 'pulihkan versi bab'],
     where: 'Panel kanan Editor',
     what: 'Mesin waktu per bab. Penyelamat saat sebuah revisi besar ternyata salah arah dan Anda ingin kembali.',
     steps: [
@@ -207,7 +178,7 @@ export const FEATURES: Feature[] = [
 
   // ── DUNIA, LORE & CODEX ────────────────────────────────────────────────────
   {
-    id: 'codex', group: 'world', Icon: Database, color: 'emerald', view: 'codex',
+    id: 'codex', group: 'world', view: 'codex',
     title: 'Kamus Data / Codex',
     where: 'Menu: Kamus Data',
     what: 'Ensiklopedia dunia Anda (karakter, lokasi, item, dll) — memori jangka panjang proyek yang otomatis jadi konteks AI.',
@@ -224,7 +195,7 @@ export const FEATURES: Feature[] = [
     tip: 'Selesaikan editing Codex/Bible dulu sebelum sesi menulis — mengedit lore membatalkan cache prompt sehingga panggilan AI berikutnya jadi lebih mahal.',
   },
   {
-    id: 'codex-fields', group: 'world', Icon: SlidersHorizontal, color: 'indigo', view: 'codex', openLabel: 'Buka Kamus Data',
+    id: 'codex-fields', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
     title: 'Template field per kategori (bestiari, herbologi, dll)',
     where: 'Kamus Data → pengelola "Kategori" → ikon sliders pada kategori kustom',
     what: 'Beri kategori kustom field terstruktur khas (mis. Bestiari: Habitat, Kelemahan Fatal, Level Ancaman) — satu mekanisme menggantikan banyak "modul" terpisah.',
@@ -241,7 +212,7 @@ export const FEATURES: Feature[] = [
     tip: 'Deterministik & nol token: satu fitur ini menggantikan modul bestiari/herbologi/artefak/quest terpisah — cukup buat kategori + field-nya.',
   },
   {
-    id: 'codex-secret', group: 'world', Icon: EyeOff, color: 'purple', view: 'codex', openLabel: 'Buka Kamus Data',
+    id: 'codex-secret', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
     title: 'Kebenaran Tersembunyi (kanon vs rahasia penulis)',
     where: 'Form entri Codex: kotak ungu "Rahasia penulis"',
     what: 'Simpan yang BENAR-BENAR terjadi terpisah dari yang diketahui pembaca — untuk mystery-box & dramatic irony, tanpa bocor ke naskah.',
@@ -258,7 +229,7 @@ export const FEATURES: Feature[] = [
     tip: 'Nol biaya tambahan: rahasia menumpang knowledge base yang sudah dikirim ke AI. Gunakan untuk menjaga twist tetap konsisten sepanjang novel panjang.',
   },
   {
-    id: 'codex-bridge', group: 'world', Icon: ClipboardPaste, color: 'teal', view: 'codex', openLabel: 'Buka Kamus Data',
+    id: 'codex-bridge', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
     title: 'Impor/Ekspor Codex (jembatan teks ⇄ Markdown)',
     where: 'Kamus Data: tombol "Tempel teks" (form entri baru) & "Ekspor" (header)',
     what: 'Isi entri Codex dengan menempel teks lore terstruktur, dan ekspor seluruh Codex ke berkas Markdown. Deterministik & nol token.',
@@ -275,7 +246,7 @@ export const FEATURES: Feature[] = [
     tip: 'Seluruhnya lokal & nol token. Tempel-teks memangkas entri manual; ekspor rutin memberi cadangan lore yang enak dibaca & mudah di-diff.',
   },
   {
-    id: 'name-forge', group: 'world', Icon: Wand2, color: 'indigo', view: 'codex', openLabel: 'Buka Kamus Data',
+    id: 'name-forge', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
     title: 'Cari ide nama',
     where: 'Formulir Codex, di bawah Nama Entri',
     what: 'Coba nama untuk tokoh, tempat, atau entri lain dengan merangkai bunyi secara lokal.',
@@ -286,7 +257,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'glossary', group: 'world', Icon: Library, color: 'teal', view: 'glossary', openLabel: 'Buka Glosarium',
+    id: 'glossary', group: 'world', view: 'glossary', openLabel: 'Buka Glosarium',
     title: 'Glosarium istilah in-world',
     where: 'Menu: Glosarium (grup Dunia & Lore)',
     what: 'Jaga konsistensi ejaan istilah NON-nama (satuan, kalender, pangkat, idiom) — generalisasi "Buku Gaya" di luar nama Codex. Deterministik & nol token.',
@@ -302,7 +273,7 @@ export const FEATURES: Feature[] = [
     tip: 'Sepenuhnya lokal & gratis token. Untuk istilah huruf-kecil (satuan/pangkat), andalkan daftar "Varian" karena deteksi mirip hanya untuk kata berkapital.',
   },
   {
-    id: 'workshop', group: 'world', Icon: Hammer, color: 'purple', view: 'codex', openLabel: 'Buka Kamus Data',
+    id: 'workshop', group: 'world', view: 'workshop', openLabel: 'Buka Lokakarya',
     title: 'Lokakarya Codex (buat/edit via diskusi AI)',
     where: 'Tab "Lokakarya" di Dunia & Lore, tombol "Buat entri dengan AI" di header Codex, atau "Kembangkan [nama] di Lokakarya" di detail entri',
     what: 'Bahas ide untuk entri Codex di Diskusi dan tinjau isinya di Draf Entitas.',
@@ -322,12 +293,12 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'orphans', group: 'world', Icon: UserSearch, color: 'lime', view: 'orphans',
+    id: 'orphans', group: 'world', view: 'completeness', openLabel: 'Buka Kesehatan Codex',
     title: 'Saran Entitas',
-    where: 'Menu: Saran Entitas',
+    where: 'Dunia & Lore ? Kesehatan ? Saran Entitas (Yatim)',
     what: 'Menemukan nama-diri yang sering muncul di naskah tapi belum tercatat di Codex — agar tak ada tokoh/tempat terlewat.',
     steps: [
-      'Buka Saran Entitas untuk melihat kandidat: nama berhuruf kapital yang berulang namun belum punya entri Codex, beserta frekuensinya.',
+      'Di Kesehatan Codex, pilih tab Saran Entitas (Yatim) untuk melihat kandidat: nama berhuruf kapital yang berulang namun belum punya entri Codex, beserta frekuensinya.',
       'Tambahkan kandidat relevan ke Codex sekali klik; AI dapat membantu mengisi deskripsi awalnya.',
     ],
     detail: [
@@ -336,7 +307,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'completeness', group: 'world', Icon: ClipboardList, color: 'indigo', view: 'completeness', openLabel: 'Buka Kelengkapan Dunia',
+    id: 'completeness', group: 'world', view: 'completeness', openLabel: 'Buka Kesehatan Codex',
     title: 'Kelengkapan Dunia (status & TODO lore)',
     where: 'Menu: Dunia & Lore → Kelengkapan Dunia',
     what: 'Peta seberapa matang tiap bagian worldbuilding Anda: status kematangan per entri (Solid/Parsial/Rangka) plus daftar pekerjaan (TODO) yang tersisa.',
@@ -353,9 +324,9 @@ export const FEATURES: Feature[] = [
     tip: 'Nol token: hanya menghitung & meringkas data yang sudah ada.',
   },
   {
-    id: 'relationships', group: 'world', Icon: Share2, color: 'rose', view: 'relationships',
+    id: 'relationships', group: 'world', view: 'relationships',
     title: 'Relasi Karakter (Peta Hubungan)',
-    where: 'Menu: Relasi Karakter',
+    where: 'Visual & Peta ? Peta Relasi',
     what: 'Panel untuk mencatat & mengelola ikatan dan konflik antar entitas Codex. Relasi dibaca AI secara pasif saat menulis dialog agar sentimen antar tokoh terjaga.',
     steps: [
       'Pilih karakter di daftar kiri (terurut otomatis per jumlah koneksi; centang "Hanya yang terhubung" untuk menyaring) — hubungannya tampil di panel kanan.',
@@ -369,11 +340,12 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'factions', group: 'world', Icon: Users, color: 'indigo', view: 'factions',
+    id: 'factions', group: 'world', view: 'factions',
     title: 'Faksi & Kelompok',
     where: 'Menu: Faksi & Kelompok',
     what: 'Mengelompokkan entitas jadi faksi (kerajaan/ordo/kubu) lalu menampilkan politik antar-kelompok. Nol token, deterministik — menumpang tag & relasi yang sudah ada.',
     steps: [
+      'Di panel Faksi, pilih ?Buat faksi atau kelompok?, isi nama, lalu simpan. Untuk entri yang sudah ada, kamu juga bisa mengaktifkan pengaturan faksi dari Codex.',
       'Buka sebuah entri Codex (mis. "Kerajaan Merah"), aktifkan "Jadikan Faksi / Kelompok", lalu tentukan tag keanggotaan (default = nama entri).',
       'Beri tag keanggotaan yang sama pada entri anggotanya (karakter/tempat), atau pakai "Tambah anggota" di panel ini.',
       'Panel menampilkan anggota tiap faksi + hubungan antar-faksi: status yang KAMU deklarasikan berdampingan dengan potret relasi antar-anggota.',
@@ -386,8 +358,9 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'lore-graph', group: 'world', Icon: Waypoints, color: 'amber', view: 'codex', openLabel: 'Buka Kamus Data',
-    title: 'Integritas Graf Lore (backlink & tautan menggantung)',
+    id: 'lore-graph', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
+    title: 'Integritas tautan Codex',
+    aliases: ['Integritas Graf Lore', 'backlink', 'tautan menggantung'],
     where: 'Kamus Data (Codex): detail entri + banner di atas daftar',
     what: 'Menjaga tautan antar-entri Codex tetap utuh: menampilkan "siapa yang menyebut entri ini" (backlink) dan menandai relasi/janji plot yang menunjuk entri yang sudah dihapus.',
     steps: [
@@ -403,9 +376,9 @@ export const FEATURES: Feature[] = [
     tip: 'Deterministik & nol token — satu pemindaian nama+alias tanpa AI; aman dijalankan kapan saja.',
   },
   {
-    id: 'atlas', group: 'world', Icon: MapIcon, color: 'cyan', view: 'atlas',
+    id: 'atlas', group: 'world', view: 'atlas',
     title: 'Atlas Dunia (peta interaktif & bertingkat)',
-    where: 'Menu: Atlas Dunia',
+    where: 'Visual & Peta ? Peta Atlas',
     what: 'Kanvas peta multilayer offline: unggah gambar peta, tandai lokasi/wilayah/rute, kalibrasi skala nyata, hitung waktu tempuh rute, bangun hierarki sub-peta bertingkat, dan lacak kontinuitas kehadiran adegan. Sepenuhnya lokal, nol token.',
     steps: [
       'Unggah gambar peta (PNG/JPG/WEBP/GIF, maks 5 MB — otomatis dioptimalkan). Anda bisa memiliki banyak peta per proyek (dunia, benua, kota, denah kastil).',
@@ -430,7 +403,7 @@ export const FEATURES: Feature[] = [
     tip: 'Seluruh komputasi analitik (skala, jarak, pohon hierarki sub-peta, wilayah yatim, linimasa bab, heatmap) berjalan 100% lokal & gratis token. Gambar peta disimpan lokal di IndexedDB dan disertakan dalam Ekspor Cadangan Novel penuh.',
   },
   {
-    id: 'worldcalendar', group: 'world', Icon: CalendarDays, color: 'violet', view: 'worldcalendar', openLabel: 'Buka Kalender Dunia',
+    id: 'worldcalendar', group: 'world', view: 'worldcalendar', openLabel: 'Buka Kalender Dunia',
     title: 'Kalender Dunia (era, festival, usia tokoh, kalkulator & audit)',
     where: 'Menu: Dunia & Lore → Kalender Dunia',
     what: 'Rancang penanggalan in-world (bulan, minggu, musim, era, festival tahunan), nikmati layout 2-kolom lapang & heatmap tahunan, pantau usia karakter dinamis, hitung estimasi jarak/waktu tempuh perjalanan, serta audit urutan kronologi secara otomatis.',
@@ -455,7 +428,7 @@ export const FEATURES: Feature[] = [
     tip: 'Sepenuhnya deterministik & nol token — merancang kalender, visualisasi heatmap, kalkulator perjalanan, dan audit kronologi berjalan 100% lokal tanpa mengonsumsi kuota AI.',
   },
   {
-    id: 'bible', group: 'world', Icon: Book, color: 'sky', view: 'bible',
+    id: 'bible', group: 'world', view: 'bible',
     title: 'Buku Cerita (Story Bible)',
     where: 'Menu: Buku Cerita',
     what: 'Konstitusi cerita: genre, tone, POV, tempo, tema, dan aturan baku yang mengikat seluruh respons AI.',
@@ -474,7 +447,7 @@ export const FEATURES: Feature[] = [
 
   // ── ANALISIS & KONSISTENSI ─────────────────────────────────────────────────
   {
-    id: 'consistency', group: 'analysis', Icon: ShieldCheck, color: 'green', view: 'consistency',
+    id: 'consistency', group: 'analysis', view: 'consistency',
     title: 'Cek AI',
     where: 'Analisis & Naskah → Cek AI',
     what: 'Saat merevisi adegan, kamu bisa meminta AI membandingkan detailnya dengan catatan dunia cerita dan bagian lain dari bab yang sama. Gunakan hasilnya untuk memilih bagian yang ingin dibaca ulang.',
@@ -484,15 +457,15 @@ export const FEATURES: Feature[] = [
       'Baca kutipan pembanding. Codex mungkin mencatat tangan kanan Raka pernah terluka. Tanyakan kapan cedera itu terjadi dan apakah ia sudah pulih. Selama waktunya masuk akal, kamu bisa melanjutkan menulis.',
     ],
     questions: [
-      { question: 'Bagaimana jika sumber pembanding belum terverifikasi?', answer: 'Aplikasi belum menemukan kutipan pendukung yang cocok dalam sumber yang disebut AI. Periksa fakta asli di Codex, Story Bible, Linimasa, atau bab terkait sebelum memutuskan untuk menyunting. Jika kutipannya cocok sekalipun, penafsiran AI masih perlu kamu nilai.' },
-      { question: 'Apakah memilih Bab 2 dan Bab 8 akan membandingkan kedua naskah?', answer: 'AI membaca Bab 2 dan Bab 8 secara terpisah. Catatan dunia dapat membantu menghubungkan keduanya. Jika kejadian penting hanya tertulis di Bab 2, buka bab itu saat menilai dugaan tentang Bab 8.' },
-      { question: 'Bagaimana membaca hasil kosong?', answer: 'AI tidak melaporkan dugaan yang dapat ditampilkan untuk bahan yang diperiksa. Bagian bab di luar batas, detail yang belum dicatat, dan informasi yang tidak masuk dalam konteks tetap perlu kamu tinjau sendiri.' },
+      { id: 'unverified-source', question: 'Bagaimana jika sumber pembanding belum terverifikasi?', answer: 'Aplikasi belum menemukan kutipan pendukung yang cocok dalam sumber yang disebut AI. Periksa fakta asli di Codex, Story Bible, Linimasa, atau bab terkait sebelum memutuskan untuk menyunting. Jika kutipannya cocok sekalipun, penafsiran AI masih perlu kamu nilai.' },
+      { id: 'compare-chapters', question: 'Apakah memilih Bab 2 dan Bab 8 akan membandingkan kedua naskah?', answer: 'AI membaca Bab 2 dan Bab 8 secara terpisah. Catatan dunia dapat membantu menghubungkan keduanya. Jika kejadian penting hanya tertulis di Bab 2, buka bab itu saat menilai dugaan tentang Bab 8.' },
+      { id: 'empty-check', question: 'Bagaimana membaca hasil kosong?', answer: 'AI tidak melaporkan dugaan yang dapat ditampilkan untuk bahan yang diperiksa. Bagian bab di luar batas, detail yang belum dicatat, dan informasi yang tidak masuk dalam konteks tetap perlu kamu tinjau sendiri.' },
     ],
   },
   {
-    id: 'timeline', group: 'analysis', Icon: CalendarClock, color: 'violet', view: 'timeline',
+    id: 'timeline', group: 'analysis', view: 'timeline',
     title: 'Timeline Cerita',
-    where: 'Menu: Timeline Cerita',
+    where: 'Dunia & Lore ? Timeline',
     what: 'Kronologi peristiwa untuk mencegah plot hole dan urutan kejadian yang bertabrakan.',
     steps: [
       'Tambahkan peristiwa penting beserta urutan/waktunya.',
@@ -507,8 +480,9 @@ export const FEATURES: Feature[] = [
     tip: 'Untuk penanggalan dunia sendiri (bulan/musim/era/festival), pelacak usia tokoh, dan kalkulator perjalanan, buka modul Kalender Dunia.',
   },
   {
-    id: 'continuity', group: 'analysis', Icon: Radar, color: 'indigo', view: 'continuity',
+    id: 'continuity', group: 'analysis', view: 'continuity',
     title: 'Peta Kontinuitas',
+    aliases: ['tokoh lama tidak muncul', 'tokoh lama tidak disebut'],
     where: 'Analisis & Naskah → Kontinuitas',
     what: 'Gunakan Kontinuitas saat membaca ulang beberapa bab, terutama setelah mengubah nama tokoh, memindahkan adegan, atau menyusun kilas balik. Panel ini mencari nama dan alias Codex di teks bab serta membandingkan catatan Linimasa. Setiap kartu menunjukkan sesuatu yang bisa kamu periksa sebelum memutuskan apakah cerita perlu diubah.',
     steps: [
@@ -517,21 +491,21 @@ export const FEATURES: Feature[] = [
       'Contoh lain: di Bab 2–5, anak Kael memanggilnya “Ayah”. Jika panggilan itu tidak tercatat sebagai alias, nama Kael bisa tampak berjeda meski ia hadir. Baca bab pembanding di kartu. Jika adegan sudah sesuai, pilih “Sengaja”.',
     ],
     questions: [
-      { question: 'Mengapa ada entri Codex yang belum terdeteksi?', answer: 'Misalnya, kamu sudah mencatat Kota Aruna untuk Bab 12, sementara naskah baru sampai Bab 7. Wajar jika namanya belum ditemukan. Jika kota itu sudah disebut, periksa apakah naskah memakai ejaan atau alias lain.' },
-      { question: 'Dua tokoh berelasi tetapi disebut di bab berbeda. Perlukah mereka bertemu?', answer: 'Dua saudara bisa saling berkirim surat sepanjang novel tanpa berada dalam satu adegan. Kartu menunjukkan bab pertama yang memuat nama atau alias masing-masing. Buka bab itu jika kamu ingin meninjau bagaimana hubungan mereka terbaca.' },
-      { question: 'Bagaimana membaca temuan tanggal saat ada kilas balik?', answer: 'Bandingkan nama peristiwa dan tanggal pada kartu. Bab 6 bisa menceritakan masa kecil Kael sesudah Bab 5 menceritakan kepulangannya. Jika urutan baca itu disengaja, pilih “Sengaja”. Jika tanggal akhir suatu peristiwa justru mendahului tanggal mulainya, periksa kedua tanggal di Linimasa.' },
-      { question: 'Apa bedanya “Sengaja” dan “Abaikan”?', answer: 'Pilih “Sengaja” ketika kamu sudah memeriksa pola itu dan memang menginginkannya. Pilih “Abaikan” ketika temuan itu tidak perlu ditinjau sekarang. Keduanya memindahkan kartu ke “Disembunyikan” dan menyimpan keputusanmu tanpa mengubah naskah. Untuk meninjaunya lagi, buka tab itu dan pilih “Batal”.' },
-      { question: 'Apa artinya jika tidak ada temuan?', answer: 'Pemindaian belum menemukan pola yang memenuhi aturan dari data saat ini. Misalnya, jika peristiwa belum ditautkan ke bab, panel belum bisa membandingkan pesertanya dengan isi bab itu. Setelah memperbarui naskah, Codex, Linimasa, atau batas jeda, pilih “Pindai Kontinuitas” lagi.' },
+      { id: 'undetected-entry', question: 'Mengapa ada entri Codex yang belum terdeteksi?', answer: 'Misalnya, kamu sudah mencatat Kota Aruna untuk Bab 12, sementara naskah baru sampai Bab 7. Wajar jika namanya belum ditemukan. Jika kota itu sudah disebut, periksa apakah naskah memakai ejaan atau alias lain.' },
+      { id: 'separate-chapters', question: 'Dua tokoh berelasi tetapi disebut di bab berbeda. Perlukah mereka bertemu?', answer: 'Dua saudara bisa saling berkirim surat sepanjang novel tanpa berada dalam satu adegan. Kartu menunjukkan bab pertama yang memuat nama atau alias masing-masing. Buka bab itu jika kamu ingin meninjau bagaimana hubungan mereka terbaca.' },
+      { id: 'flashback', question: 'Bagaimana membaca temuan tanggal saat ada kilas balik?', answer: 'Bandingkan nama peristiwa dan tanggal pada kartu. Bab 6 bisa menceritakan masa kecil Kael sesudah Bab 5 menceritakan kepulangannya. Jika urutan baca itu disengaja, pilih “Sengaja”. Jika tanggal akhir suatu peristiwa justru mendahului tanggal mulainya, periksa kedua tanggal di Linimasa.' },
+      { id: 'ignore-finding', question: 'Apa bedanya “Sengaja” dan “Abaikan”?', answer: 'Pilih “Sengaja” ketika kamu sudah memeriksa pola itu dan memang menginginkannya. Pilih “Abaikan” ketika temuan itu tidak perlu ditinjau sekarang. Keduanya memindahkan kartu ke “Disembunyikan” dan menyimpan keputusanmu tanpa mengubah naskah. Untuk meninjaunya lagi, buka tab itu dan pilih “Batal”.' },
+      { id: 'empty-scan', question: 'Apa artinya jika tidak ada temuan?', answer: 'Pemindaian belum menemukan pola yang memenuhi aturan dari data saat ini. Misalnya, jika peristiwa belum ditautkan ke bab, panel belum bisa membandingkan pesertanya dengan isi bab itu. Setelah memperbarui naskah, Codex, Linimasa, atau batas jeda, pilih “Pindai Kontinuitas” lagi.' },
     ],
     tip: 'Pemindaian berjalan di perangkatmu tanpa AI atau token. Kamu bisa memeriksa satu kartu saja, lalu kembali menulis.',
   },
   {
-    id: 'arc', group: 'analysis', Icon: Activity, color: 'fuchsia', view: 'arc',
+    id: 'arc', group: 'analysis', view: 'continuity', openLabel: 'Buka Peta Kontinuitas',
     title: 'Lensa Karakter',
-    where: 'Menu: Lensa Karakter',
+    where: 'Analisis & Naskah ? Kontinuitas',
     what: 'Analitik per-karakter (nol token): porsi layar tiap bab, absensi terlama, bab ber-POV, dan ko-kemunculan.',
     steps: [
-      'Pilih karakter untuk melihat di bab mana ia muncul dan seberapa besar porsinya.',
+      'Jalankan Pindai Kontinuitas, lalu klik nama karakter di bagian Peta kemunculan karakter untuk membuka lensanya.',
       'Pakai untuk mendeteksi tokoh yang terlalu lama hilang atau POV yang tak seimbang.',
     ],
     detail: [
@@ -540,7 +514,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'prose', group: 'analysis', Icon: BarChart3, color: 'cyan', view: 'prose',
+    id: 'prose', group: 'analysis', view: 'prose',
     title: 'Gaya Prosa',
     where: 'Analisis & Naskah → Gaya Prosa',
     what: 'Buka saat merevisi draf untuk membaca ulang pengulangan kata dan membandingkan gaya antar bab.',
@@ -555,7 +529,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'heatmap', group: 'analysis', Icon: Flame, color: 'orange', view: 'heatmap',
+    id: 'heatmap', group: 'analysis', view: 'heatmap',
     title: 'Heatmap Tensi',
     where: 'Analisis & Naskah → Heatmap',
     what: 'Gunakan setelah menulis beberapa bab untuk membandingkan naik-turunnya ketegangan dengan ritme yang kamu inginkan.',
@@ -570,8 +544,9 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'promises', group: 'analysis', Icon: Crosshair, color: 'rose', view: 'promises',
+    id: 'promises', group: 'analysis', view: 'promises',
     title: 'Janji Plot',
+    aliases: ['mengingat petunjuk', 'ingat petunjuk cerita'],
     where: 'Menu: Janji Plot',
     what: 'Gunakan Janji Plot untuk mengingat hal yang membuat pembaca menunggu kelanjutannya, seperti janji tokoh, ramalan, atau misteri. Catat dalam satu kalimat, lihat kembali saat menyusun bab berikutnya, lalu tandai selesai ketika cerita sudah memberi jawaban. Kalau ingin tahu di bab mana petunjuk disebut, kamu juga bisa melacak kata kunci atau nama dan alias dari Codex.',
     steps: [
@@ -580,20 +555,21 @@ export const FEATURES: Feature[] = [
       'Di Bab 8, Raka akhirnya membaca surat itu dan pembaca mengetahui mengapa ibunya pergi. Sekarang pilih “Tandai selesai”. Jika kamu mengubah adegan dan menunda pengungkapan, pilih “Ditutup”, lalu “Buka kembali”.',
     ],
     questions: [
-      { question: 'Bagaimana kalau aku hanya ingin mengingat satu ide?', answer: 'Biarkan “Atur pelacakan dan detail” tertutup. Kalau sudah punya rencana, kamu bisa mengisinya belakangan. “Bab awal” mencatat tempat kamu memperkenalkan surat itu. “Kapan ingin diselesaikan?” bisa diisi dengan patokan bebas seperti “sebelum Raka pulang”. Jika kamu memutuskan menghapus alur surat dari cerita, pilih “Tinggalkan”. Catatannya tetap bisa ditemukan di “Ditutup”.' },
-      { question: 'Bagaimana cara menemukan surat itu lagi di naskah?', answer: 'Ubah catatan, lalu buka “Atur pelacakan dan detail”. Pilih “Kata kunci” dan masukkan frasa khas yang memang kamu tulis, misalnya “amplop biru”. Jika surat sudah punya entri Codex, kamu bisa memilih “Entri Codex” agar nama dan aliasnya ikut dicari. Simpan, lalu pilih nama bab pada hasil untuk membaca adegannya.' },
-      { question: 'Mengapa hasilnya nol, padahal surat itu ada?', answer: 'Jika kamu melacak “amplop biru” tetapi di Bab 5 hanya menulis “benda itu”, frasa yang dicari tidak muncul di bab tersebut. Sebaliknya, tiga kecocokan “amplop biru” hanya memberi tahu bahwa frasa itu disebut tiga kali. Baca adegannya untuk memutuskan apakah isi surat sudah terungkap.' },
-      { question: 'Apa arti “Lama tanpa penyebutan”?', answer: 'Daftar ini berisi catatan terbuka yang kamu lacak. Catatan masuk jika belum ada kata yang cocok, atau jika sejumlah bab telah lewat sejak kecocokan terakhir. Kamu bisa memilih jumlah babnya. Jika Raka sengaja menyimpan surat sampai akhir cerita, biarkan catatannya terbuka dan lanjutkan menulis.' },
-      { question: 'Bagaimana kalau beberapa petunjuk mengarah ke rahasia yang sama?', answer: 'Misalnya surat ibu dan tiket kereta sama-sama memberi petunjuk tentang alasan ibu pergi. Buat catatan untuk tiap petunjuk, atur kata kunci atau entri yang ingin dilacak, lalu pilih rahasia Codex yang sama di “Rahasia yang disiapkan”. Di bagian “Pembayaran”, pilih “Tinjau urutan petunjuk” dan tentukan bab ketika pembaca mengetahui alasannya. Kamu bisa melihat petunjuk mana yang pertama kali terdeteksi sebelum pengungkapan. Urutannya mengikuti urutan baca, termasuk untuk kilas balik. Jika petunjuk dan jawaban ada di bab yang sama, buka bab itu untuk memeriksa mana yang dibaca lebih dulu.' },
+      { id: 'quick-idea', question: 'Bagaimana kalau aku hanya ingin mengingat satu ide?', answer: 'Biarkan “Atur pelacakan dan detail” tertutup. Kalau sudah punya rencana, kamu bisa mengisinya belakangan. “Bab awal” mencatat tempat kamu memperkenalkan surat itu. “Kapan ingin diselesaikan?” bisa diisi dengan patokan bebas seperti “sebelum Raka pulang”. Jika kamu memutuskan menghapus alur surat dari cerita, pilih “Tinggalkan”. Catatannya tetap bisa ditemukan di “Ditutup”.' },
+      { id: 'find-letter', question: 'Bagaimana cara menemukan surat itu lagi di naskah?', answer: 'Ubah catatan, lalu buka “Atur pelacakan dan detail”. Pilih “Kata kunci” dan masukkan frasa khas yang memang kamu tulis, misalnya “amplop biru”. Jika surat sudah punya entri Codex, kamu bisa memilih “Entri Codex” agar nama dan aliasnya ikut dicari. Simpan, lalu pilih nama bab pada hasil untuk membaca adegannya.' },
+      { id: 'no-match', question: 'Mengapa hasilnya nol, padahal surat itu ada?', answer: 'Jika kamu melacak “amplop biru” tetapi di Bab 5 hanya menulis “benda itu”, frasa yang dicari tidak muncul di bab tersebut. Sebaliknya, tiga kecocokan “amplop biru” hanya memberi tahu bahwa frasa itu disebut tiga kali. Baca adegannya untuk memutuskan apakah isi surat sudah terungkap.' },
+      { id: 'quiet-promise', question: 'Apa arti “Lama tanpa penyebutan”?', answer: 'Daftar ini berisi catatan terbuka yang kamu lacak. Catatan masuk jika belum ada kata yang cocok, atau jika sejumlah bab telah lewat sejak kecocokan terakhir. Kamu bisa memilih jumlah babnya. Jika Raka sengaja menyimpan surat sampai akhir cerita, biarkan catatannya terbuka dan lanjutkan menulis.' },
+      { id: 'shared-secret', question: 'Bagaimana kalau beberapa petunjuk mengarah ke rahasia yang sama?', answer: 'Misalnya surat ibu dan tiket kereta sama-sama memberi petunjuk tentang alasan ibu pergi. Buat catatan untuk tiap petunjuk, atur kata kunci atau entri yang ingin dilacak, lalu pilih rahasia Codex yang sama di “Rahasia yang disiapkan”. Di bagian “Pembayaran”, pilih “Tinjau urutan petunjuk” dan tentukan bab ketika pembaca mengetahui alasannya. Kamu bisa melihat petunjuk mana yang pertama kali terdeteksi sebelum pengungkapan. Urutannya mengikuti urutan baca, termasuk untuk kilas balik. Jika petunjuk dan jawaban ada di bab yang sama, buka bab itu untuk memeriksa mana yang dibaca lebih dulu.' },
     ],
     tip: 'Kalau ide muncul saat menulis, blok kutipan di editor lalu pilih “Catat Janji”. Kamu juga bisa mulai dari detail entri Codex. Pelacakan berjalan di perangkatmu tanpa memakai token AI.',
   },
 
   // ── AI & ASISTEN ───────────────────────────────────────────────────────────
   {
-    id: 'studio', group: 'ai', Icon: MessagesSquare, color: 'purple', view: 'brainstorm',
-    title: 'Studio Asisten',
-    where: 'Menu: Studio Asisten',
+    id: 'studio', group: 'ai', view: 'brainstorm',
+    title: 'Diskusi AI',
+    aliases: ['Studio Asisten'],
+    where: 'Asisten AI ? Diskusi AI',
     what: 'Ruang percakapan penuh untuk brainstorming, menyusun plot, atau kritik prosa — dengan riwayat sesi.',
     steps: [
       'Mulai cepat: pilih salah satu kartu topik awal (Kembangkan Karakter, Eksplorasi Lore, Tarik Ulur Plot, Review Gaya Bahasa) atau ketik pertanyaan/ide Anda sendiri.',
@@ -603,27 +579,28 @@ export const FEATURES: Feature[] = [
     ],
     detail: [
       'Setiap sesi tersimpan dan bisa dilanjutkan dari daftar riwayat.',
-      'Riwayat Studio otomatis menyembunyikan sesi Scribble & Lokakarya agar tidak tercampur.',
+      'Riwayat Diskusi AI terpisah dari percakapan Nova dan Lokakarya.',
     ],
   },
   {
-    id: 'scribble', group: 'ai', Icon: Wand2, color: 'fuchsia', view: 'write',
-    title: 'Scribble (Asisten Ringkas)',
+    id: 'scribble', group: 'ai', view: 'write',
+    title: 'Nova Assistant',
+    aliases: ['Scribble', 'Asisten Ringkas'],
     where: 'Panel samping Editor / Codex',
     what: 'Asisten obrolan kecil yang menempel di samping editor/codex untuk pertanyaan cepat tanpa pindah ke Studio.',
     steps: [
-      'Buka panel Scribble dari sisi editor atau codex untuk tanya jawab singkat (mis. "beri 3 alternatif nama kota").',
+      'Buka Nova dari sisi Editor atau Codex untuk tanya jawab singkat (mis. "beri 3 alternatif nama kota").',
       'Untuk diskusi yang makin panjang, pindah ke Studio Asisten.',
     ],
     detail: [
-      'Scribble berbagi mesin sesi dengan Studio, tapi riwayatnya terpisah agar tidak mencemari daftar Studio.',
+      'Riwayat Nova terpisah dari Diskusi AI. Di bawah balasan, buka Konteks permintaan untuk memeriksa bahan yang dipakai.',
       'Ditujukan untuk dorongan kecil di tengah menulis, bukan sesi panjang.',
     ],
   },
   {
-    id: 'snippets', group: 'ai', Icon: Sparkles, color: 'yellow', view: 'actions',
+    id: 'snippets', group: 'ai', view: 'actions',
     title: 'Snippet AI (Aksi Kustom)',
-    where: 'Menu: Snippet AI',
+    where: 'Asisten AI ? Snippet',
     what: 'Simpan prompt yang sering dipakai sebagai tombol pintas — seperti "macro" untuk AI.',
     steps: [
       'Buat snippet baru (mis. "ubah ke gaya bahasa formal") di menu Snippet AI, lengkap dengan label & ikon.',
@@ -635,7 +612,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'ai-settings', group: 'ai', Icon: Key, color: 'slate', view: 'settings',
+    id: 'ai-settings', group: 'ai', view: 'settings',
     title: 'Penyedia AI, Kunci (BYOK) & Kedalaman Konteks',
     where: 'Pengaturan → Konfigurasi AI',
     what: 'Pilih penyedia & model AI, masukkan kunci API sendiri, uji koneksi, dan atur seberapa banyak konteks dunia dikirim ke AI.',
@@ -653,7 +630,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'ai-optimization', group: 'ai', Icon: Coins, color: 'amber', view: 'settings',
+    id: 'ai-optimization', group: 'ai', view: 'settings',
     title: 'Optimasi AI Lanjutan (token & biaya)',
     where: 'Pengaturan → Konfigurasi AI → Optimasi AI Lanjutan',
     what: 'Atur pemakaian konteks, cache, dan perilaku AI di editor.',
@@ -672,7 +649,7 @@ export const FEATURES: Feature[] = [
 
   // ── PROGRES, DATA & EKSPOR ─────────────────────────────────────────────────
   {
-    id: 'projects', group: 'output', Icon: Library, color: 'indigo', actionKey: 'project', openLabel: 'Buka Manajer Naskah',
+    id: 'projects', group: 'output', actionKey: 'project', openLabel: 'Buka Manajer Naskah',
     title: 'Manajer Naskah (Multi-Proyek)',
     where: 'Header: klik nama proyek (ikon ⚡)',
     what: 'Aplikasi bisa menampung banyak novel sekaligus. Buat, beralih, dan hapus naskah dari satu tempat.',
@@ -689,7 +666,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'context-meter', group: 'output', Icon: Cpu, color: 'emerald',
+    id: 'context-meter', group: 'output',
     title: 'Context Meter (anggaran token)',
     where: 'Header: pil ikon Cpu dengan %',
     what: 'Memantau seberapa penuh "jendela konteks" model AI oleh bab + lore, agar Anda tahu kapan konteks mulai sesak.',
@@ -706,7 +683,7 @@ export const FEATURES: Feature[] = [
     tip: 'Bila meter memerah, konteks yang dikirim ke AI membengkak (lore + bab panjang). Turunkan "Kedalaman Konteks" atau pangkas cap lore cache di Pengaturan.',
   },
   {
-    id: 'planning', group: 'output', Icon: LayoutList, color: 'fuchsia', view: 'outline',
+    id: 'planning', group: 'output', view: 'outline',
     title: 'Papan Rencana & Manajemen Bab',
     where: 'Menu: Papan Rencana',
     what: 'Papan gaya Kanban untuk memantau status bab (Outline → Draft → Selesai) dan menyusun urutannya.',
@@ -721,7 +698,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'stats', group: 'output', Icon: Target, color: 'cyan', view: 'write',
+    id: 'stats', group: 'output', view: 'write',
     title: 'Target Menulis, Statistik & Streak',
     where: 'Header: pil target % (bukan pil Cpu) + panel kanan Editor',
     what: 'Lacak jumlah kata, target naskah, target harian, dan rentetan hari produktif (streak).',
@@ -735,9 +712,9 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'dashboard', group: 'output', Icon: Gauge, color: 'indigo', view: 'dashboard',
+    id: 'dashboard', group: 'output', view: 'dashboard',
     title: 'Dashboard Penggunaan AI',
-    where: 'Menu: Dashboard',
+    where: 'Menulis ? Statistik',
     what: 'Pantau pemakaian token, perkiraan biaya, tingkat cache-hit, dan model yang paling sering dipakai.',
     steps: [
       'Lihat kartu "Token dari Cache" & cache hit rate untuk memastikan caching bekerja (menekan biaya).',
@@ -749,7 +726,7 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'export', group: 'output', Icon: FileDown, color: 'orange', actionKey: 'export', openLabel: 'Buka Ekspor',
+    id: 'export', group: 'output', actionKey: 'export', openLabel: 'Buka Ekspor',
     title: 'Ekspor Multi-Format (MD / PDF / DOCX / EPUB)',
     where: 'Ikon unduh di Header',
     what: 'Rajut bab-bab menjadi satu berkas siap kirim, dengan pilihan bab yang disertakan.',
@@ -763,11 +740,13 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    id: 'backup', group: 'output', Icon: Cloud, color: 'blue', view: 'settings',
+    id: 'backup', group: 'output', view: 'settings',
     title: 'Cadangan dan pemulihan ruang kerja',
     where: 'Pengaturan → Data & Cadangan',
+    aliases: ['backup', 'restore', 'pulihkan naskah', 'pemulihan', 'kembalikan naskah'],
     what: 'Lihat titik pulih terakhir di peramban, unduh cadangan mandiri, atau pulihkan data dari arsip.',
     steps: [
+      'Tentukan cakupannya. Untuk satu bab, buka Riwayat Versi di Editor. Untuk menambahkan satu novel tanpa mengganti ruang kerja, pilih impor proyek. Untuk mengganti seluruh ruang kerja, gunakan pemulihan dari arsip.',
       'Klik Unduh cadangan ruang kerja untuk menyimpan arsip lengkap, termasuk gambar, di luar peramban.',
       'Klik Pulihkan seluruh ruang kerja dan pilih file cadangan. Periksa nama file, tanggal, dan jumlah novel sebelum mengonfirmasi penggantian ruang kerja.',
       'Pilih Impor satu novel sebagai proyek baru untuk menambahkan arsip ekspor per novel.',
@@ -779,90 +758,111 @@ export const FEATURES: Feature[] = [
       'Pemulihan membaca file JSON dan JSON terkompresi gzip.',
     ],
   },
+  {
+    id: 'novel-notes', group: 'write', view: 'notes', openLabel: 'Buka Catatan Novel',
+    title: 'Catatan Novel',
+    where: 'Menulis ? Catatan',
+    what: 'Simpan ide, riset, dan catatan proyek di luar naskah. Catatan boleh ditautkan ke satu atau beberapa bab.',
+    steps: [
+      'Buka Catatan, buat catatan baru, lalu isi judul dan isinya. Pilih tag atau bab jika diperlukan.',
+      'Di Editor, buka Catatan Bab untuk melihat catatan terkait bab aktif. Gunakan Cari catatan novel untuk membuka catatan lain atau menautkannya ke bab ini.',
+      'Untuk komentar pada kutipan, pilih teks di Editor dan gunakan Catatan Teks.',
+    ],
+  },
+  {
+    id: 'moodboard', group: 'world', view: 'codex', openLabel: 'Buka Kamus Data',
+    title: 'Moodboard Codex',
+    where: 'Kamus Data ? buka entri ? Gambar',
+    what: 'Simpan gambar rujukan untuk satu entri Codex dan beri keterangan pada setiap gambar.',
+    steps: ['Buka entri lalu pilih tab Gambar.', 'Pilih Tambah gambar, masukkan keterangan bila diperlukan, lalu simpan. Klik gambar di galeri untuk membukanya.'],
+  },
+  {
+    id: 'graph', group: 'world', view: 'graph', openLabel: 'Buka Graf Lore',
+    title: 'Graf Jejaring Lore',
+    where: 'Visual & Peta ? Graf Lore',
+    what: 'Jelajahi jejaring entri dan hubungannya secara visual.',
+    steps: ['Buka Graf Lore dan cari entri dengan nama atau aliasnya.', 'Pilih simpul untuk meninjau detail entri dan hubungan terdekatnya.'],
+  },
 ];
 
 // Fitur mikro / tersembunyi — hal kecil yang mudah lupa, dijelaskan ringkas tapi jelas.
 export const SMALL_FEATURES: SmallFeature[] = [
-  { title: 'Tema Gelap / Terang', where: 'Header (ikon bulan/matahari)', desc: 'Beralih antara mode terang dan gelap sesuai kenyamanan mata. Pilihan tersimpan antar sesi.' },
-  { title: 'Toggle Sidebar', where: 'Header (ikon chevron kiri atas)', desc: 'Sembunyikan/tampilkan panel navigasi kiri untuk melebarkan area kerja. Di layar kecil, sidebar menutup sendiri setelah memilih menu.' },
-  { title: 'Ganti nama proyek inline', where: 'Kotak judul di atas sidebar', desc: 'Klik langsung nama proyek di sidebar untuk menyuntingnya; perubahan tersimpan seketika ke database.' },
-  { title: 'Bersihkan Cache Penyematan', where: 'Pengaturan → Data & Cadangan → Pemeliharaan data', desc: 'Reset indeks vektor (Cari Adegan, Global Search, auto-summarizer) bila ada state semantik yang rusak; worker membangunnya ulang di latar.' },
-  { title: 'Log Error', where: 'Sidebar → Log Error', desc: 'Catatan galat aplikasi yang terekam otomatis. Berguna untuk menelusuri masalah bila ada fitur yang berperilaku aneh.' },
-  { title: 'Mode Fokus', where: 'Editor → menu "Tampilan", atau Ctrl+Alt+F', desc: 'Sembunyikan seluruh antarmuka & panel (termasuk header) untuk menulis tenang tanpa distraksi. Tekan lagi untuk keluar.' },
-  { title: 'Mode Mesin Tik (Typewriter)', where: 'Editor → menu "Tampilan"', desc: 'Baris yang sedang aktif selalu dijaga di tengah layar saat mengetik, seperti mesin tik klasik.' },
-  { title: 'Ukuran Teks (Zoom)', where: 'Editor → menu "Tampilan"', desc: 'Perbesar/perkecil teks editor dari 50% sampai 250% tanpa mengubah data — hanya tampilan.' },
-  { title: 'Dock menu seleksi', where: 'Menu mengambang (ikon pin)', desc: 'Sematkan menu "Tanya AI" di bawah layar agar tidak menutupi teks yang sedang Anda baca. Posisi diingat.' },
-  { title: 'Pemilih provider per-aksi', where: 'Menu "Tanya AI"', desc: 'Bila >1 kunci provider aktif, kirim satu aksi ke provider tertentu (huruf awalnya) tanpa mengubah setelan global.' },
-  { title: 'Bandingkan snapshot (diff)', where: 'Panel Riwayat Versi', desc: 'Lihat perbedaan baris-per-baris antara sebuah snapshot dan naskah sekarang sebelum memutuskan memulihkan.' },
-  { title: 'Snapshot otomatis pengaman', where: 'Otomatis sebelum pemulihan', desc: 'Sistem mengabadikan naskah sekarang (label "Otomatis") tepat sebelum aksi destruktif, jadi selalu bisa dikembalikan.' },
-  { title: 'POV per-bab', where: 'Properti bab', desc: 'Tandai sudut pandang tiap bab; dipakai Lensa Karakter untuk menghitung bab ber-POV dengan akurat.' },
-  { title: 'Auto-summarizer', where: 'Berjalan di latar', desc: 'Meringkas bab dengan AI secara otomatis; ringkasan membantu AI memahami isi bab walau belum selesai ditulis.' },
-  { title: 'Kategori Codex kustom', where: 'Kamus Data → pengelola kategori', desc: 'Buat kategori sendiri (label, ikon, warna) di luar 6 kategori bawaan. Menghapusnya mengalihkan entri ke "other".' },
-  { title: 'Alias Codex', where: 'Form entri Codex', desc: 'Daftarkan variasi nama (julukan, gelar) agar semua bentuk terdeteksi di naskah & terbaca AI.' },
-  { title: 'Topik Awal Chat', where: 'Studio Asisten (layar kosong)', desc: 'Kartu pemantik (Kembangkan Karakter, Eksplorasi Lore, Tarik Ulur Plot, Review Gaya Bahasa) mengisi prompt siap-kirim agar tak mulai dari nol.' },
-  { title: 'Periksa Ejaan Nama (Buku Gaya)', where: 'Editor → menu "Tampilan"', desc: 'Garis bawah merah putus-putus pada kata yang mirip tapi tak persis nama/alias Codex (kandidat salah-eja) dengan saran perbaikan. Deterministik, nol token, default menyala.' },
-  { title: 'Smart Auto-Context', where: 'Header Studio Asisten', desc: 'Selipkan otomatis teks bab yang sedang dikerjakan ke tiap jawaban AI. Cocok saat buntu ide (writer\'s block).' },
-  { title: 'Stop & Regenerasi', where: 'Jawaban AI di Studio', desc: 'Hentikan jawaban di tengah bila sudah tak relevan, atau minta variasi baru dari prompt yang sama.' },
-  { title: 'Kedalaman Konteks', where: 'Pengaturan → AI', desc: 'Seimbangkan kualitas vs hemat token. Mode "minimal" memakai RAG dinamis; selain itu memakai prompt caching penuh.' },
-  { title: 'TTL & cap cache, suhu rewrite', where: 'Pengaturan → Optimasi AI Lanjutan', desc: 'Setel masa hidup cache Claude (5 mnt/1 jam), batas lore yang di-cache, model tugas-ringan, & kreativitas rewrite.' },
-  { title: 'Cek koneksi provider', where: 'Pengaturan → kredensial AI', desc: 'Uji apakah kunci & model sebuah penyedia benar-benar bekerja sebelum Anda mulai menulis.' },
-  { title: 'Pencarian Global', where: 'Ctrl+K (atau Ctrl+F)', desc: 'Lompat cepat ke bab atau entri Codex mana pun dari mana saja di aplikasi.' },
-  { title: 'Sinkronisasi Google Drive', where: 'Pengaturan → Backup', desc: 'Cadangan otomatis ke Drive (BYOK) untuk salinan luar perangkat, di atas backup lokal internal.' },
-  { title: 'Peta Bertingkat (Sub-Maps)', where: 'Atlas Dunia → Form Penanda / Kanvas', desc: 'Tautkan wilayah/pin ke peta lokal (kota, dungeon, denah gedung). Menghadirkan portal klik ganda dan pil navigasi mengambang untuk kembali ke peta induk.' },
-  { title: 'Pohon Hierarki Peta', where: 'Atlas Dunia → Toolbar (ikon Pohon)', desc: 'Dialog direktori visual yang menampilkan silsilah bersarang seluruh peta proyek (Dunia → Benua → Kota → Denah) dengan pencarian dan lompat langsung.' },
-  { title: 'Kalibrasi Skala & Waktu Tempuh', where: 'Atlas Dunia → Toolbar (ikon Skala)', desc: 'Tentukan rasio piksel ke kilometer/mil untuk menghitung jarak rute dan estimasi durasi perjalanan karakter (jalan kaki, kuda, kapal) otomatis tanpa AI.' },
-  { title: 'Sorot Wilayah Yatim', where: 'Atlas Dunia → Toolbar (ikon Yatim)', desc: 'Mendeteksi dan menyorot penanda peta yang belum memiliki entri Codex, meredupkan penanda lain agar Anda fokus melengkapi kontinuitas lore.' },
-  { title: 'Linimasa Bab Peta', where: 'Atlas Dunia → Toolbar (ikon Linimasa)', desc: 'Slider kronologis bab untuk melihat wilayah mana saja yang sudah dijelajahi atau aktif hingga bab tertentu dalam cerita novel.' },
-  { title: 'Lompat ke Peta dari Codex', where: 'Kamus Data → Header detail entri (ikon MapPin)', desc: 'Satu klik pada ikon pin di entri Codex lokasi untuk membuka modul Atlas dan langsung menyorot kamera ke penanda wilayahnya.' },
-  { title: 'Katalog Wilayah Terpadu', where: 'Atlas Dunia → Sidebar kanan / Toolbar "Wilayah"', desc: 'Daftar seluruh wilayah di peta aktif maupun seluruh peta novel dengan pencarian cepat, filter jenis, deteksi yatim, dan teleportasi 1-klik ke lokasi.' },
-  { title: 'Kalkulator Perjalanan In-World', where: 'Kalender Dunia → Toolbar "Kalkulator" / Detail Tanggal', desc: 'Hitung selisih hari in-world, estimasi waktu tempuh 6 moda transportasi fantasi, dan proyeksikan tanggal tiba otomatis tanpa AI.' },
-  { title: 'Hari Libur & Festival Tahunan', where: 'Kalender Dunia → Editor Kalender', desc: 'Rancang festival berulang tahunan dengan lencana berkilau Sparkles di grid bulanan/heatmap dan spanduk perayaan tematik emas.' },
-  { title: 'Pelacak Usia Karakter Dinamis', where: 'Kamus Data → Form Karakter (Tanggal Lahir)', desc: 'Tautkan tanggal lahir karakter di Codex; usia in-world dihitung otomatis di setiap peristiwa kalender, lengkap dengan tanda ulang tahun & belum lahir.' },
-  { title: 'Audit Kronologi Mundur (Nol Token)', where: 'Kalender Dunia → Toolbar "Audit" / Peta Kontinuitas', desc: 'Deteksi otomatis tanggal bab yang mundur atau rentang terbalik dengan toleransi kilas balik cerdas, 100% deterministik tanpa kuota AI.' },
-  { title: 'Tampilan Heatmap Tahunan', where: 'Kalender Dunia → Pengalih tampilan', desc: 'Pantau ritme dan kepadatan peristiwa setahun penuh dalam bird\'s-eye view dengan indikator festival dan zoom 1-klik ke bulan terpilih.' },
-  { title: 'Mode Zen Kalender (Full-Width)', where: 'Kalender Dunia → Toolbar header kanan', desc: 'Tutup panel samping inspector untuk memperluas grid kalender hingga 100% lebar layar, dan klik tanggal kapan saja untuk membukanya kembali.' },
+  { id: 'theme', parentId: 'projects', title: 'Tema Gelap / Terang', where: 'Header (ikon bulan/matahari)', desc: 'Beralih antara mode terang dan gelap sesuai kenyamanan mata. Pilihan tersimpan antar sesi.' },
+  { id: 'sidebar', parentId: 'projects', title: 'Toggle Sidebar', where: 'Header (ikon chevron kiri atas)', desc: 'Sembunyikan/tampilkan panel navigasi kiri untuk melebarkan area kerja. Di layar kecil, sidebar menutup sendiri setelah memilih menu.' },
+  { id: 'rename-project', parentId: 'projects', title: 'Ganti nama proyek inline', where: 'Kotak judul di atas sidebar', desc: 'Klik langsung nama proyek di sidebar untuk menyuntingnya; perubahan tersimpan seketika ke database.' },
+  { id: 'embedding-cache', parentId: 'backup', title: 'Bersihkan Cache Penyematan', where: 'Pengaturan → Data & Cadangan → Pemeliharaan data', desc: 'Reset indeks vektor (Cari Adegan, Global Search, auto-summarizer) bila ada state semantik yang rusak; worker membangunnya ulang di latar.' },
+  { id: 'error-log', parentId: 'projects', title: 'Log Error', where: 'Sidebar → Log Error', desc: 'Catatan galat aplikasi yang terekam otomatis. Berguna untuk menelusuri masalah bila ada fitur yang berperilaku aneh.' },
+  { id: 'focus-mode', parentId: 'editor', title: 'Mode Fokus', where: 'Editor → menu "Tampilan", atau Ctrl+Alt+F', desc: 'Sembunyikan seluruh antarmuka & panel (termasuk header) untuk menulis tenang tanpa distraksi. Tekan lagi untuk keluar.' },
+  { id: 'typewriter', parentId: 'editor', title: 'Mode Mesin Tik (Typewriter)', where: 'Editor → menu "Tampilan"', desc: 'Baris yang sedang aktif selalu dijaga di tengah layar saat mengetik, seperti mesin tik klasik.' },
+  { id: 'text-zoom', parentId: 'editor', title: 'Ukuran Teks (Zoom)', where: 'Editor → menu "Tampilan"', desc: 'Perbesar/perkecil teks editor dari 50% sampai 250% tanpa mengubah data — hanya tampilan.' },
+  { id: 'selection-dock', parentId: 'editor', title: 'Dock menu seleksi', where: 'Menu mengambang (ikon pin)', desc: 'Sematkan menu "Tanya AI" di bawah layar agar tidak menutupi teks yang sedang Anda baca. Posisi diingat.' },
+  { id: 'action-provider', parentId: 'editor', title: 'Pemilih provider per-aksi', where: 'Menu "Tanya AI"', desc: 'Bila >1 kunci provider aktif, kirim satu aksi ke provider tertentu (huruf awalnya) tanpa mengubah setelan global.' },
+  { id: 'snapshot-diff', parentId: 'snapshots', title: 'Bandingkan snapshot (diff)', where: 'Panel Riwayat Versi', desc: 'Lihat perbedaan baris-per-baris antara sebuah snapshot dan naskah sekarang sebelum memutuskan memulihkan.' },
+  { id: 'safety-snapshot', parentId: 'snapshots', title: 'Snapshot otomatis pengaman', where: 'Otomatis sebelum pemulihan', desc: 'Sistem mengabadikan naskah sekarang (label "Otomatis") tepat sebelum aksi destruktif, jadi selalu bisa dikembalikan.' },
+  { id: 'chapter-pov', parentId: 'planning', title: 'POV per-bab', where: 'Properti bab', desc: 'Tandai sudut pandang tiap bab; dipakai Lensa Karakter untuk menghitung bab ber-POV dengan akurat.' },
+  { id: 'auto-summary', parentId: 'ai-settings', title: 'Auto-summarizer', where: 'Berjalan di latar', desc: 'Meringkas bab dengan AI secara otomatis; ringkasan membantu AI memahami isi bab walau belum selesai ditulis.' },
+  { id: 'custom-category', parentId: 'codex', title: 'Kategori Codex kustom', where: 'Kamus Data → pengelola kategori', desc: 'Buat kategori sendiri (label, ikon, warna) di luar 6 kategori bawaan. Menghapusnya mengalihkan entri ke "other".' },
+  { id: 'codex-alias', parentId: 'codex', title: 'Alias Codex', where: 'Form entri Codex', desc: 'Daftarkan variasi nama (julukan, gelar) agar semua bentuk terdeteksi di naskah & terbaca AI.' },
+  { id: 'chat-starters', parentId: 'studio', title: 'Topik Awal Chat', where: 'Diskusi AI (layar kosong)', desc: 'Kartu pemantik (Kembangkan Karakter, Eksplorasi Lore, Tarik Ulur Plot, Review Gaya Bahasa) mengisi prompt siap-kirim agar tak mulai dari nol.' },
+  { id: 'name-spelling', parentId: 'inline-consistency', title: 'Periksa Ejaan Nama (Buku Gaya)', where: 'Editor → menu "Tampilan"', desc: 'Garis bawah merah putus-putus pada kata yang mirip tapi tak persis nama/alias Codex (kandidat salah-eja) dengan saran perbaikan. Deterministik, nol token, default menyala.' },
+  { id: 'auto-context', parentId: 'studio', title: 'Smart Auto-Context', where: 'Header Diskusi AI', desc: 'Selipkan otomatis teks bab yang sedang dikerjakan ke tiap jawaban AI. Cocok saat buntu ide (writer\'s block).' },
+  { id: 'regenerate', parentId: 'studio', title: 'Stop & Regenerasi', where: 'Jawaban di Diskusi AI', desc: 'Hentikan jawaban di tengah bila sudah tak relevan, atau minta variasi baru dari prompt yang sama.' },
+  { id: 'context-depth', parentId: 'ai-settings', title: 'Kedalaman Konteks', where: 'Pengaturan → AI', desc: 'Seimbangkan kualitas vs hemat token. Mode "minimal" memakai RAG dinamis; selain itu memakai prompt caching penuh.' },
+  { id: 'cache-settings', parentId: 'ai-optimization', title: 'TTL & cap cache, suhu rewrite', where: 'Pengaturan → Optimasi AI Lanjutan', desc: 'Setel masa hidup cache Claude (5 mnt/1 jam), batas lore yang di-cache, model tugas-ringan, & kreativitas rewrite.' },
+  { id: 'provider-check', parentId: 'ai-settings', title: 'Cek koneksi provider', where: 'Pengaturan → kredensial AI', desc: 'Uji apakah kunci & model sebuah penyedia benar-benar bekerja sebelum Anda mulai menulis.' },
+  { id: 'global-search', parentId: 'search-scene', title: 'Pencarian Global', where: 'Ctrl+K (atau Ctrl+F)', desc: 'Lompat cepat ke bab atau entri Codex mana pun dari mana saja di aplikasi.' },
+  { id: 'drive-backup', parentId: 'backup', title: 'Sinkronisasi Google Drive', where: 'Pengaturan → Backup', desc: 'Cadangan otomatis ke Drive (BYOK) untuk salinan luar perangkat, di atas backup lokal internal.' },
+  { id: 'submaps', parentId: 'atlas', title: 'Peta Bertingkat (Sub-Maps)', where: 'Atlas Dunia → Form Penanda / Kanvas', desc: 'Tautkan wilayah/pin ke peta lokal (kota, dungeon, denah gedung). Menghadirkan portal klik ganda dan pil navigasi mengambang untuk kembali ke peta induk.' },
+  { id: 'map-tree', parentId: 'atlas', title: 'Pohon Hierarki Peta', where: 'Atlas Dunia → Toolbar (ikon Pohon)', desc: 'Dialog direktori visual yang menampilkan silsilah bersarang seluruh peta proyek (Dunia → Benua → Kota → Denah) dengan pencarian dan lompat langsung.' },
+  { id: 'map-scale', parentId: 'atlas', title: 'Kalibrasi Skala & Waktu Tempuh', where: 'Atlas Dunia → Toolbar (ikon Skala)', desc: 'Tentukan rasio piksel ke kilometer/mil untuk menghitung jarak rute dan estimasi durasi perjalanan karakter (jalan kaki, kuda, kapal) otomatis tanpa AI.' },
+  { id: 'orphan-markers', parentId: 'atlas', title: 'Sorot Wilayah Yatim', where: 'Atlas Dunia → Toolbar (ikon Yatim)', desc: 'Mendeteksi dan menyorot penanda peta yang belum memiliki entri Codex, meredupkan penanda lain agar Anda fokus melengkapi kontinuitas lore.' },
+  { id: 'map-timeline', parentId: 'atlas', title: 'Linimasa Bab Peta', where: 'Atlas Dunia → Toolbar (ikon Linimasa)', desc: 'Slider kronologis bab untuk melihat wilayah mana saja yang sudah dijelajahi atau aktif hingga bab tertentu dalam cerita novel.' },
+  { id: 'codex-to-map', parentId: 'atlas', title: 'Lompat ke Peta dari Codex', where: 'Kamus Data → Header detail entri (ikon MapPin)', desc: 'Satu klik pada ikon pin di entri Codex lokasi untuk membuka modul Atlas dan langsung menyorot kamera ke penanda wilayahnya.' },
+  { id: 'region-catalog', parentId: 'atlas', title: 'Katalog Wilayah Terpadu', where: 'Atlas Dunia → Sidebar kanan / Toolbar "Wilayah"', desc: 'Daftar seluruh wilayah di peta aktif maupun seluruh peta novel dengan pencarian cepat, filter jenis, deteksi yatim, dan teleportasi 1-klik ke lokasi.' },
+  { id: 'trip-calculator', parentId: 'worldcalendar', title: 'Kalkulator Perjalanan In-World', where: 'Kalender Dunia → Toolbar "Kalkulator" / Detail Tanggal', desc: 'Hitung selisih hari in-world, estimasi waktu tempuh 6 moda transportasi fantasi, dan proyeksikan tanggal tiba otomatis tanpa AI.' },
+  { id: 'annual-festival', parentId: 'worldcalendar', openParent: true, title: 'Hari Libur & Festival Tahunan', aliases: ['festival', 'atur festival', 'perayaan tahunan'], where: 'Kalender Dunia → Editor Kalender', desc: 'Di Editor Kalender, buka Hari Libur & Festival lalu tambahkan festival. Pilih bulan dan tanggal, beri nama, lalu simpan kalender. Festival berulang setiap tahun pada tanggal itu.' },
+  { id: 'character-age', parentId: 'worldcalendar', title: 'Pelacak Usia Karakter Dinamis', where: 'Kamus Data → Form Karakter (Tanggal Lahir)', desc: 'Tautkan tanggal lahir karakter di Codex; usia in-world dihitung otomatis di setiap peristiwa kalender, lengkap dengan tanda ulang tahun & belum lahir.' },
+  { id: 'chronology-audit', parentId: 'worldcalendar', title: 'Audit Kronologi Mundur (Nol Token)', where: 'Kalender Dunia → Toolbar "Audit" / Peta Kontinuitas', desc: 'Deteksi otomatis tanggal bab yang mundur atau rentang terbalik dengan toleransi kilas balik cerdas, 100% deterministik tanpa kuota AI.' },
+  { id: 'calendar-heatmap', parentId: 'worldcalendar', title: 'Tampilan Heatmap Tahunan', where: 'Kalender Dunia → Pengalih tampilan', desc: 'Pantau ritme dan kepadatan peristiwa setahun penuh dalam bird\'s-eye view dengan indikator festival dan zoom 1-klik ke bulan terpilih.' },
+  { id: 'calendar-zen', parentId: 'worldcalendar', title: 'Mode Zen Kalender (Full-Width)', where: 'Kalender Dunia → Toolbar header kanan', desc: 'Tutup panel samping inspector untuk memperluas grid kalender hingga 100% lebar layar, dan klik tanggal kapan saja untuk membukanya kembali.' },
 ];
 
 export const TIPS = [
-  { Icon: Cpu,    color: 'text-sky-500',     title: 'Blok Seperlunya Saja', desc: 'Magic Edit hanya mengolah area yang disorot. Sorot paragraf yang butuh diperbaiki saja untuk menghemat token.' },
-  { Icon: Coins,  color: 'text-amber-500',   title: 'Batasi Ukuran Output', desc: 'Beri instruksi eksplisit ("maksimal 3 poin", "dalam 50 kata") agar AI tidak menjawab terlalu panjang.' },
-  { Icon: Layers, color: 'text-emerald-500', title: 'Kelompokkan Edit Lore', desc: 'Mengedit Codex/Bible membatalkan cache. Selesaikan editing lore dulu, baru menulis, agar cache tetap "hangat" dan murah.' },
-  { Icon: Zap,    color: 'text-violet-500',  title: 'Manfaatkan @Mention',   desc: 'AI membaca profil Codex secara mendalam saat dipanggil dengan @ — cara terfokus menjaga konteks tanpa membebani memori.' },
-  { Icon: Radar,  color: 'text-indigo-500',  title: 'Pakai Alat Nol-Token',  desc: 'Peta Kontinuitas, Lensa Karakter, Wawasan Prosa, dan Cari Adegan berjalan lokal — gunakan sepuasnya sebelum memanggil AI.' },
+  { id: 'select-text',     title: 'Blok Seperlunya Saja', desc: 'Magic Edit hanya mengolah area yang disorot. Sorot paragraf yang butuh diperbaiki saja untuk menghemat token.' },
+  { id: 'limit-output',   title: 'Batasi Ukuran Output', desc: 'Beri instruksi eksplisit ("maksimal 3 poin", "dalam 50 kata") agar AI tidak menjawab terlalu panjang.' },
+  { id: 'batch-lore', title: 'Kelompokkan Edit Lore', desc: 'Mengedit Codex/Bible membatalkan cache. Selesaikan editing lore dulu, baru menulis, agar cache tetap "hangat" dan murah.' },
+  { id: 'use-mentions',  title: 'Manfaatkan @Mention',   desc: 'AI membaca profil Codex secara mendalam saat dipanggil dengan @ — cara terfokus menjaga konteks tanpa membebani memori.' },
+  { id: 'local-tools',  title: 'Pakai Alat Nol-Token',  desc: 'Peta Kontinuitas, Lensa Karakter, Wawasan Prosa, dan Cari Adegan berjalan lokal — gunakan sepuasnya sebelum memanggil AI.' },
 ];
 
 export const SHORTCUTS = [
-  { key: '@',           action: 'Panggil Menu Mention (di editor)' },
-  { key: 'Ctrl + K',    action: 'Pencarian Global (lompat bab/codex)' },
-  { key: 'Ctrl + F',    action: 'Pencarian Global (alternatif)' },
-  { key: 'Ctrl + H',    action: 'Cari & Ganti dalam Bab (footer editor)' },
-  { key: 'Ctrl+Alt+F',  action: 'Mode Fokus (sembunyikan antarmuka)' },
-  { key: 'Ctrl+Enter',  action: 'Simpan catatan revisi (saat mengetik catatan)' },
-  { key: 'Esc',         action: 'Tutup bilah Cari & Ganti / dialog' },
-  { key: 'Enter / Dobel-klik', action: 'Selesaikan poligon area atau rute di Atlas' },
-  { key: 'Dobel-klik Penanda', action: 'Buka sub-peta (pada penanda bertaut di Atlas)' },
+  { id: 'mention', key: '@',           action: 'Panggil Menu Mention (di editor)' },
+  { id: 'search-k', key: 'Ctrl + K',    action: 'Pencarian Global (lompat bab/codex)' },
+  { id: 'search-f', key: 'Ctrl + F',    action: 'Pencarian Global (alternatif)' },
+  { id: 'replace', key: 'Ctrl + H',    action: 'Cari & Ganti dalam Bab (footer editor)' },
+  { id: 'focus', key: 'Ctrl+Alt+F',  action: 'Mode Fokus (sembunyikan antarmuka)' },
+  { id: 'save-note', key: 'Ctrl+Enter',  action: 'Simpan catatan revisi (saat mengetik catatan)' },
+  { id: 'escape', key: 'Esc',         action: 'Tutup bilah Cari & Ganti / dialog' },
+  { id: 'finish-shape', key: 'Enter / Dobel-klik', action: 'Selesaikan poligon area atau rute di Atlas' },
+  { id: 'enter-submap', key: 'Dobel-klik Penanda', action: 'Buka sub-peta (pada penanda bertaut di Atlas)' },
 ];
 
 // Kategori navigasi (pil).
-export type CatId = 'all' | GroupId | 'small' | 'tips' | 'shortcut';
-export const CATS: { id: CatId; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'write', label: 'Editor' },
-  { id: 'world', label: 'Dunia & Codex' },
-  { id: 'analysis', label: 'Analisis' },
-  { id: 'ai', label: 'AI' },
-  { id: 'output', label: 'Progres' },
-  { id: 'small', label: 'Fitur Kecil' },
-  { id: 'tips', label: 'Tips' },
-  { id: 'shortcut', label: 'Shortcut' },
-];
+export const PRIVACY = {
+  id: 'privacy',
+  title: 'Privasi & Keamanan',
+  where: 'Pintasan & Keamanan',
+  desc: 'Naskah dan kunci API disimpan lokal di browser. Saat fitur AI dijalankan, konteks yang diperlukan dikirim ke penyedia yang dipilih. Cadangan otomatis dan salinan Google Drive mengikuti pengaturan Anda.',
+  points: [
+    'Data tersimpan di perangkat (local-first).',
+    'Gunakan kunci API milik Anda (BYOK).',
+    'Cadangan otomatis tersedia. Sinkronisasi Google Drive dapat diaktifkan di Pengaturan.',
+  ],
+};
 
-const norm = (s: string) => s.toLowerCase();
-export function featureMatches(f: Feature, q: string): boolean {
-  const questions = f.questions?.map(item => item.question + ' ' + item.answer) ?? [];
-  const hay = norm([f.title, f.where, f.what, f.tip ?? '', ...f.steps, ...(f.detail ?? []), ...questions].join(' '));
-  return hay.includes(q);
-}
-export function smallMatches(s: SmallFeature, q: string): boolean {
-  return norm([s.title, s.where, s.desc].join(' ')).includes(q);
-}
+export const GUIDE_TASKS = [
+  { id: 'start-writing', parentId: 'editor', title: 'Mulai menulis novel', aliases: ['mulai menulis', 'menulis bab pertama'], desc: 'Pilih novel dari nama proyek di header atau buat novel baru di Manajer Naskah. Buka Menulis → Editor dan pilih bab dari sidebar. Jika belum ada bab, tambahkan dari sidebar, lalu mulai menulis. Editor menyimpan perubahan secara otomatis.' },
+  { id: 'create-character', parentId: 'codex', title: 'Membuat karakter', aliases: ['buat karakter', 'tambah tokoh', 'buat tokoh baru'], desc: 'Buka Kamus Data dan buat entri baru. Pilih kategori Karakter, isi nama dan fakta yang diperlukan, lalu simpan. Entri dapat dirujuk dari naskah lewat @.' },
+  { id: 'choose-analysis', parentId: 'continuity', title: 'Kapan memakai Kontinuitas atau Janji Plot?', aliases: ['perbedaan peta kontinuitas dan janji plot'], desc: 'Pakai Peta Kontinuitas untuk meninjau pola seperti tokoh yang lama tidak disebut atau tanggal yang tidak urut. Pakai Janji Plot untuk mencatat sesuatu yang ingin diungkap kelak, misalnya isi surat yang baru diketahui pembaca pada bab akhir.' },
+  { id: 'save-tokens', parentId: 'ai-optimization', title: 'Menghemat token AI', aliases: ['hemat token', 'token', 'hemat biaya AI'], desc: 'Sorot teks seperlunya, batasi panjang jawaban, dan pilih konteks yang relevan. Gunakan pemeriksaan lokal seperti Peta Kontinuitas atau Wawasan Prosa sebelum menjalankan pemeriksaan AI.' },
+];

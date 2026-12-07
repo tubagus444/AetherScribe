@@ -5,7 +5,7 @@ import { normalizeViewMode } from '@/src/lib/studioNavigation';
  */
 
 import { NovelNotesPanel } from '@/src/features/editor/components/NovelNotesPanel';
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollText, Plus, Loader2 } from 'lucide-react';
 import { useProject } from '@/src/contexts/ProjectContext';
@@ -43,11 +43,27 @@ const AtlasPanel = lazy(() => import('@/src/features/atlas/components/AtlasPanel
 const SemanticSearchPanel = lazy(() => import('@/src/features/search/components/SemanticSearchPanel').then(m => ({ default: m.SemanticSearchPanel })));
 const CodexWorkshopPanel = lazy(() => import('@/src/features/codex-workshop/components/CodexWorkshopPanel').then(m => ({ default: m.CodexWorkshopPanel })));
 
-function LoadingFallback() {
+const guideLabels = {
+  promises: 'Janji Plot',
+  continuity: 'Peta Kontinuitas',
+  consistency: 'Cek AI',
+  prose: 'Gaya Prosa',
+  heatmap: 'Heatmap Tensi',
+};
+
+interface GuideOrigin {
+  projectId: number;
+  topic: keyof typeof guideLabels;
+  trigger: HTMLButtonElement;
+}
+
+function LoadingFallback({ label }: { label?: string }) {
   return (
-    <div className="h-full flex flex-col items-center justify-center opacity-50">
-      <Loader2 className="animate-spin text-slate-400 mb-2" size={32} />
-      <p className="text-sm text-slate-400 font-serif italic">Loading component...</p>
+    <div role={label ? 'status' : undefined} className={cn('h-full flex flex-col items-center justify-center', !label && 'opacity-50')}>
+      <Loader2 className="motion-safe:animate-spin text-slate-400 mb-2" size={32} aria-hidden="true" />
+      <p className={cn('text-sm', label ? 'text-[var(--text-secondary)]' : 'text-slate-400 font-serif italic')}>
+        {label ?? 'Loading component...'}
+      </p>
     </div>
   );
 }
@@ -57,19 +73,45 @@ export function MainView() {
   const { viewMode: requestedMode, activeChapterId, chapterSelectionState, retryFirstChapter, setViewMode } = useNavigation();
   const viewMode = normalizeViewMode(requestedMode);
   const [discussionProjectId, setDiscussionProjectId] = useState<number | null>(null);
-  const [guideOrigin, setGuideOrigin] = useState<{ projectId: number; topic: 'continuity' | 'promises' | 'consistency' | 'prose' | 'heatmap' } | null>(null);
-  const guideTopic = viewMode === 'guide' && guideOrigin?.projectId === projectId ? guideOrigin?.topic : undefined;
+  const [guideOrigin, setGuideOrigin] = useState<GuideOrigin | null>(null);
+  const activeGuideOrigin = viewMode === 'guide' && guideOrigin?.projectId === projectId ? guideOrigin : null;
+  const guideTopic = activeGuideOrigin?.topic;
+  const main = useRef<HTMLElement>(null);
+  const guideScroll = useRef<HTMLDivElement>(null);
+  const pendingGuideReturn = useRef<GuideOrigin | null>(null);
   const [bibleFromCheck, setBibleFromCheck] = useState<number | null>(null);
   const reviewingBible = viewMode === 'bible' && projectId != null && bibleFromCheck === projectId;
   useEffect(() => {
     if (!reviewingBible) setBibleFromCheck(null);
   }, [reviewingBible]);
-  const openGuide = (topic: 'continuity' | 'promises' | 'consistency' | 'prose' | 'heatmap') => {
-    if (!projectId) return;
-    setGuideOrigin({ projectId, topic });
-    void setViewMode('guide');
+  const openGuide = (topic: GuideOrigin['topic'], trigger: HTMLButtonElement) => {
+    if (projectId == null) return;
+    const source = { projectId, topic, trigger };
+    setGuideOrigin(source);
+    void setViewMode('guide').then(changed => {
+      if (!changed) setGuideOrigin(current => current === source ? null : current);
+    });
   };
-  useEffect(() => {
+  const returnFromGuide = async (source: GuideOrigin) => {
+    if (source !== activeGuideOrigin) return false;
+    pendingGuideReturn.current = source;
+    const changed = await setViewMode(source.topic);
+    if (!changed && pendingGuideReturn.current === source) pendingGuideReturn.current = null;
+    return changed;
+  };
+  useLayoutEffect(() => {
+    const source = pendingGuideReturn.current;
+    if (!source || (source.projectId === projectId && viewMode === 'guide')) return;
+    pendingGuideReturn.current = null;
+    if (source.projectId !== projectId || viewMode !== source.topic) return;
+
+    const target = source.trigger.isConnected && source.trigger.getClientRects().length
+      ? source.trigger
+      : main.current?.querySelector<HTMLElement>('[data-guide-return-heading]')
+        ?? main.current?.querySelector<HTMLButtonElement>('nav button[aria-current="page"]');
+    target?.focus();
+  }, [projectId, viewMode]);
+  useLayoutEffect(() => {
     setGuideOrigin(previous => viewMode === 'guide' && previous?.projectId === projectId ? previous : null);
   }, [viewMode, projectId]);
   useEffect(() => {
@@ -78,7 +120,7 @@ export function MainView() {
   const { isFocusMode, setIsFocusMode } = useUI();
 
   return (
-    <main className="flex-1 flex flex-col relative bg-background">
+    <main ref={main} className="flex-1 flex flex-col relative bg-background">
       {/* Focus Toggle (Exit) */}
       <AnimatePresence>
         {isFocusMode && (
@@ -133,7 +175,7 @@ export function MainView() {
         {projectId && (viewMode === 'promises' || guideTopic === 'promises') && (
           <ViewContainer hidden={viewMode !== 'promises'} className="z-20">
             <Suspense fallback={<LoadingFallback />}>
-              <PlotPromisePanel key={projectId} projectId={projectId} onOpenGuide={() => openGuide('promises')} />
+              <PlotPromisePanel key={projectId} projectId={projectId} onOpenGuide={trigger => openGuide('promises', trigger)} />
             </Suspense>
           </ViewContainer>
         )}
@@ -141,7 +183,7 @@ export function MainView() {
         {projectId && (viewMode === 'continuity' || guideTopic === 'continuity') && (
           <ViewContainer hidden={viewMode !== 'continuity'} className="z-20">
             <Suspense fallback={<LoadingFallback />}>
-              <ContinuityDashboard key={projectId} projectId={projectId} onOpenGuide={() => openGuide('continuity')} />
+              <ContinuityDashboard key={projectId} projectId={projectId} onOpenGuide={trigger => openGuide('continuity', trigger)} />
             </Suspense>
           </ViewContainer>
         )}
@@ -149,14 +191,14 @@ export function MainView() {
         {projectId && (viewMode === 'consistency' || guideTopic === 'consistency' || reviewingBible) && (
           <ViewContainer hidden={viewMode !== 'consistency'} className="z-20">
             <Suspense fallback={<LoadingFallback />}>
-              <ConsistencyPanel key={projectId} projectId={projectId} onOpenGuide={() => openGuide('consistency')} onOpenBible={() => {
+              <ConsistencyPanel key={projectId} projectId={projectId} onOpenGuide={trigger => openGuide('consistency', trigger)} onOpenBible={() => {
                 setBibleFromCheck(projectId);
                 void setViewMode('bible');
               }} />
             </Suspense>
           </ViewContainer>
         )}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" key={viewMode === 'guide' ? 'guide-open' : 'work-panels'}>
           {viewMode === 'notes' && projectId && (
             <ViewContainer key="notes" className="z-20 !p-0 !overflow-hidden">
               <div className="h-full flex flex-col">
@@ -209,14 +251,6 @@ export function MainView() {
             <ViewContainer key="settings" className="z-20">
               <Suspense fallback={<LoadingFallback />}>
                 <SettingsPanel />
-              </Suspense>
-            </ViewContainer>
-          )}
-
-          {viewMode === 'guide' && (
-            <ViewContainer key="guide" className="z-20">
-              <Suspense fallback={<LoadingFallback />}>
-                <GuidePanel initialTopic={guideTopic} />
               </Suspense>
             </ViewContainer>
           )}
@@ -288,7 +322,7 @@ export function MainView() {
           {viewMode === 'prose' && projectId && (
             <ViewContainer key="prose" className="z-20">
               <Suspense fallback={<LoadingFallback />}>
-                <ProseReportPanel key={projectId} projectId={projectId} onOpenGuide={() => openGuide('prose')} />
+                <ProseReportPanel key={projectId} projectId={projectId} onOpenGuide={trigger => openGuide('prose', trigger)} />
               </Suspense>
             </ViewContainer>
           )}
@@ -296,7 +330,7 @@ export function MainView() {
           {viewMode === 'heatmap' && projectId && (
             <ViewContainer key="heatmap" className="z-20">
               <Suspense fallback={<LoadingFallback />}>
-                <PacingHeatmapPanel projectId={projectId} onOpenGuide={() => openGuide('heatmap')} />
+                <PacingHeatmapPanel projectId={projectId} onOpenGuide={trigger => openGuide('heatmap', trigger)} />
               </Suspense>
             </ViewContainer>
           )}
@@ -325,17 +359,36 @@ export function MainView() {
             </ViewContainer>
           )}
         </AnimatePresence>
+
+        {viewMode === 'guide' && (
+          // End the reading session immediately on exit, including rapid re-entry from the footer.
+          <ViewContainer className="z-20 !p-0" scrollRef={guideScroll}>
+            <Suspense fallback={<LoadingFallback label="Memuat Panduan…" />}>
+              <GuidePanel scrollContainer={guideScroll} origin={activeGuideOrigin ? {
+                topic: activeGuideOrigin.topic,
+                label: guideLabels[activeGuideOrigin.topic],
+                returnToFeature: () => returnFromGuide(activeGuideOrigin),
+              } : undefined} />
+            </Suspense>
+          </ViewContainer>
+        )}
       </div>
       </PanelErrorBoundary>
     </main>
   );
 }
 
-function ViewContainer({ children, className, hidden }: { children: React.ReactNode, className?: string, hidden?: boolean }) {
+function ViewContainer({ children, className, hidden, scrollRef }: {
+  children: React.ReactNode;
+  className?: string;
+  hidden?: boolean;
+  scrollRef?: React.Ref<HTMLDivElement>;
+}) {
   return (
-    <motion.div 
+    <motion.div
+      ref={scrollRef}
       hidden={hidden}
-      initial={{ opacity: 0 }}
+      initial={scrollRef ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className={cn("absolute inset-0 p-4 sm:p-6 md:p-10 overflow-y-auto custom-scrollbar bg-background", className)}

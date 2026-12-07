@@ -59,10 +59,13 @@ for (const width of [1280, 390]) {
     await expect(page.getByText('Kutipan AI belum cocok dengan teks yang diperiksa')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Buka di editor' })).toHaveCount(1);
     await page.getByText('Cara menggunakan', { exact: true }).click();
-    await page.getByRole('button', { name: 'Baca panduan lengkap Cek AI' }).click();
-    const topic = page.getByRole('button', { name: /^Cek AI/, expanded: true });
+    const guideTrigger = page.getByRole('button', { name: 'Baca panduan lengkap Cek AI' });
+    await guideTrigger.click();
+    const topic = page.getByRole('heading', { name: /^Cek AI/, level: 1 });
+    await expect(topic).toBeFocused();
     await expect(topic).toBeInViewport();
-    await topic.locator('..').getByRole('button', { name: 'Buka', exact: true }).click();
+    await page.getByRole('button', { name: 'Kembali ke Cek AI', exact: true }).click();
+    await expect(guideTrigger).toBeFocused();
     await expect(page.getByText('Apakah Raka sudah pulih?', { exact: false })).toBeVisible();
   });
 }

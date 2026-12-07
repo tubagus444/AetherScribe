@@ -26,7 +26,7 @@ import { cn } from '@/src/lib/utils';
 
 interface ConsistencyPanelProps {
   projectId: number;
-  onOpenGuide: () => void;
+  onOpenGuide: (trigger: HTMLButtonElement) => void;
   onOpenBible: () => void;
 }
 
@@ -349,7 +349,7 @@ export function ConsistencyPanel({ projectId, onOpenGuide, onOpenBible }: Consis
           <div className="mt-2 max-w-2xl space-y-3 rounded-xl border p-4 leading-relaxed">
             <p>Pilih bab dan baca cakupannya sebelum memulai. Jika memilih beberapa bab, AI menerima teks satu bab setiap kali.</p>
             <p>Pada kartu hasil, baca kutipan dan sumber pembanding. Misalnya, catatan tentang cedera lama relevan jika tokoh masih cedera saat adegan berlangsung. Kamu yang memutuskan apakah perlu merevisi.</p>
-            <button onClick={onOpenGuide} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Cek AI</button>
+            <button onClick={event => onOpenGuide(event.currentTarget)} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Baca panduan lengkap Cek AI</button>
           </div>
         </details>
       </header>

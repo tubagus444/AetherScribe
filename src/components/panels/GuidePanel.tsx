@@ -1,385 +1,318 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import {
-  Lightbulb, ChevronDown, Info, BookOpen, MousePointer2, Command, ShieldCheck,
-  ArrowRight, Search, X, Puzzle,
-} from 'lucide-react';
-import { cn } from '@/src/lib/utils';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, type RefObject } from 'react';
+import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from 'lucide-react';
 import { useNavigation } from '@/src/contexts/NavigationContext';
 import { useUI } from '@/src/contexts/UIContext';
-import {
-  PALETTE, GROUPS, FEATURES, SMALL_FEATURES, TIPS, SHORTCUTS, CATS,
-  featureMatches, smallMatches, type Feature, type CatId,
-} from './guide/guideContent';
+import { FEATURES, GROUPS, PRIVACY, SHORTCUTS, SMALL_FEATURES, TIPS, type Feature } from './guide/guideContent';
+import { GuideArticle } from './guide/GuideArticle';
+import { getGuideActionLabel, getGuideEntry, normalizeGuideQuery, searchGuide } from './guide/guideSearch';
+import { guideSession, startGuide, type GuideLocation, type GuideReference } from './guide/guideSession';
 
-export function GuidePanel({ initialTopic }: { initialTopic?: 'promises' | 'continuity' | 'consistency' | 'prose' | 'heatmap' }) {
-  const [cat, setCat] = useState<CatId>(initialTopic ? 'analysis' : 'all');
-  const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(initialTopic ? [initialTopic] : []));
-  const topicButton = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => {
-    topicButton.current?.focus({ preventScroll: true });
-    topicButton.current?.scrollIntoView({ block: 'start' });
-  }, [initialTopic]);
+const HOME_TITLE = 'Panduan Pengguna';
+const groupTitles = new Map(GROUPS.map(group => [
+  group.id,
+  group.id === 'world' ? 'Dunia & Codex' : group.title,
+]));
+const referenceTitles: Record<GuideReference, string> = {
+  small: 'Fitur kecil',
+  tips: 'Tips efisiensi & token',
+  shortcuts: 'Pintasan & gestur',
+};
+const references: GuideReference[] = ['small', 'tips', 'shortcuts'];
+
+function guideTitle(location: GuideLocation): string {
+  switch (location.kind) {
+    case 'home': return HOME_TITLE;
+    case 'index': return 'Semua topik';
+    case 'category': return groupTitles.get(location.group) ?? HOME_TITLE;
+    case 'reference': return referenceTitles[location.reference];
+    case 'article': return location.id === PRIVACY.id ? 'Privasi & data' : getGuideEntry(location.id)?.title ?? HOME_TITLE;
+  }
+}
+
+function guideTriggerId(id: string) {
+  return `guide-target-${id}`;
+}
+
+function GuideRow({ id, title, where, snippet, onClick }: {
+  id: string;
+  title: string;
+  where?: string;
+  snippet?: string;
+  onClick: (triggerId: string) => void;
+}) {
+  const triggerId = guideTriggerId(id);
+  return (
+    <li className="min-w-0">
+      <button
+        id={triggerId}
+        type="button"
+        onClick={() => onClick(triggerId)}
+        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-[var(--bg-tertiary)] focus-visible:relative focus-visible:z-10"
+      >
+        <span className="min-w-0 break-words">
+          <span className="block font-semibold text-foreground">{title}</span>
+          {where && <span className="block break-words text-sm text-[var(--text-secondary)]">{where}</span>}
+          {snippet && <span className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">{snippet}</span>}
+        </span>
+        <ChevronRight size={16} className="shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
+const listClass = 'divide-y divide-[var(--border-primary)] rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]';
+const choicesClass = 'grid gap-2 @min-[36rem]:grid-cols-2 [&>li]:rounded-xl [&>li]:border [&>li]:border-[var(--border-primary)] [&>li]:bg-[var(--bg-secondary)]';
+const backClass = 'inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold text-indigo-700 dark:text-indigo-300';
+
+interface GuidePanelProps {
+  scrollContainer: RefObject<HTMLDivElement | null>;
+  origin?: { topic: string; label: string; returnToFeature: () => Promise<boolean> };
+}
+
+export function GuidePanel({ scrollContainer, origin }: GuidePanelProps) {
+  const [session, dispatch] = useReducer(guideSession, origin?.topic, topic => startGuide(topic && getGuideEntry(topic) ? topic : undefined));
+  const { location, position, query } = session.current;
+  const previous = session.trail.at(-1);
+  const searching = query.trim().length > 0;
+  const validQuery = searching && normalizeGuideQuery(query).length > 0;
+  const results = useMemo(() => searchGuide(query), [query]);
+  const entry = location.kind === 'article' ? getGuideEntry(location.id) : undefined;
+  const section = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const modalTrigger = useRef<HTMLButtonElement | null>(null);
   const { setViewMode } = useNavigation();
-  const { setIsReplaceOpen, setIsExportOpen, setIsProjectManagerOpen } = useUI();
+  const { isReplaceOpen, isExportOpen, isProjectManagerOpen, setIsReplaceOpen, setIsExportOpen, setIsProjectManagerOpen } = useUI();
 
-  const q = query.trim().toLowerCase();
-  const searching = q.length > 0;
+  useLayoutEffect(() => {
+    const container = scrollContainer.current;
+    const trigger = position && section.current?.querySelector<HTMLButtonElement>(`#${CSS.escape(position.triggerId)}`);
+    if (container) container.scrollTop = trigger && position ? position.scrollTop : 0;
 
-  const toggleCard = (id: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    if (trigger) {
+      trigger.focus({ preventScroll: true });
+      trigger.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [location, position, scrollContainer]);
 
-  const runAction = (f: Feature) => {
-    if (f.actionKey === 'replace') return setIsReplaceOpen(true);
-    if (f.actionKey === 'export') return setIsExportOpen(true);
-    if (f.actionKey === 'project') return setIsProjectManagerOpen(true);
-    if (f.view) return setViewMode(f.view);
+  useEffect(() => {
+    if (isReplaceOpen || isExportOpen || isProjectManagerOpen || !modalTrigger.current) return;
+    const trigger = modalTrigger.current;
+    modalTrigger.current = null;
+    // Native dialogs can restore focus themselves. Cover dialogs that leave it on the body.
+    if (document.activeElement === document.body || document.activeElement === trigger) {
+      (trigger.isConnected ? trigger : heading.current)?.focus({ preventScroll: true });
+    }
+  }, [isReplaceOpen, isExportOpen, isProjectManagerOpen]);
+
+  const open = (next: GuideLocation, triggerId: string) => dispatch({
+    type: 'open',
+    location: next,
+    position: { triggerId, scrollTop: scrollContainer.current?.scrollTop ?? 0 },
+  });
+  const openEntry = (id: string, triggerId: string) => open({ kind: 'article', id }, triggerId);
+
+  const clearQuery = (target: 'input' | 'heading') => {
+    dispatch({ type: 'query', query: '' });
+    if (scrollContainer.current) scrollContainer.current.scrollTop = 0;
+    (target === 'input' ? input.current : heading.current)?.focus({ preventScroll: true });
   };
 
-  const visibleFeatures = useMemo(() => {
-    let list = FEATURES;
-    if (searching) list = list.filter((f) => featureMatches(f, q));
-    else if (cat !== 'all' && cat !== 'small' && cat !== 'tips' && cat !== 'shortcut') {
-      list = list.filter((f) => f.group === cat);
+  const goBack = () => {
+    if (!previous && origin) {
+      void origin.returnToFeature();
+      return;
     }
-    return list;
-  }, [q, searching, cat]);
+    dispatch({ type: 'back' });
+  };
 
-  const visibleSmall = useMemo(() => {
-    if (searching) return SMALL_FEATURES.filter((s) => smallMatches(s, q));
-    return SMALL_FEATURES;
-  }, [q, searching]);
+  const articleAction = entry?.feature ?? (entry?.openParent ? entry.parent : undefined);
+  const contextualArticle = !previous && entry && entry.id === origin?.topic;
+  const backLabel = previous
+    ? previous.query.trim() ? 'hasil pencarian'
+      : previous.location.kind === 'home' ? 'Panduan'
+      : previous.location.kind === 'article' ? `panduan ${origin?.label ?? guideTitle(previous.location)}`
+      : guideTitle(previous.location)
+    : origin?.label ?? 'Panduan';
 
-  const showFeatureGroups = searching || ['all', 'write', 'world', 'analysis', 'ai', 'output'].includes(cat);
-  const showSmall = searching ? visibleSmall.length > 0 : cat === 'all' || cat === 'small';
-  const showTips = !searching && (cat === 'all' || cat === 'tips');
-  const showShortcuts = !searching && (cat === 'all' || cat === 'shortcut');
+  const runAction = (feature: Feature, trigger: HTMLButtonElement) => {
+    if (feature.actionKey) {
+      modalTrigger.current = trigger;
+      if (feature.actionKey === 'replace') setIsReplaceOpen(true);
+      if (feature.actionKey === 'export') setIsExportOpen(true);
+      if (feature.actionKey === 'project') setIsProjectManagerOpen(true);
+    } else if (feature.view) {
+      void setViewMode(feature.view).then(changed => {
+        if (!changed && trigger.isConnected && document.activeElement === document.body) trigger.focus({ preventScroll: true });
+      });
+    }
+  };
 
-  const groupsToRender = GROUPS.filter((g) => {
-    if (!showFeatureGroups) return false;
-    if (searching) return visibleFeatures.some((f) => f.group === g.id);
-    if (cat === 'all') return true;
-    return g.id === cat;
-  });
+  const renderReferences = (className: string) => (
+    <section className="space-y-2" aria-labelledby="guide-references">
+      <h2 id="guide-references" className="font-semibold">Referensi</h2>
+      <ul className={className}>
+        {references.map(reference => (
+          <GuideRow key={reference} id={reference} title={referenceTitles[reference]}
+            onClick={triggerId => open({ kind: 'reference', reference }, triggerId)} />
+        ))}
+        <GuideRow id={PRIVACY.id} title="Privasi & data" onClick={triggerId => openEntry(PRIVACY.id, triggerId)} />
+      </ul>
+    </section>
+  );
 
-  const noResults = searching && visibleFeatures.length === 0 && visibleSmall.length === 0;
+  const renderGroup = (group: (typeof GROUPS)[number], showTitle: boolean) => (
+    <section key={group.id} className="space-y-2" aria-label={groupTitles.get(group.id)}>
+      {showTitle && <h2 className="font-semibold">{groupTitles.get(group.id)}</h2>}
+      {!showTitle && <p className="text-sm text-[var(--text-secondary)]">{group.subtitle}</p>}
+      <ul className={listClass}>
+        {FEATURES.filter(feature => feature.group === group.id).map(feature => (
+          <GuideRow key={feature.id} id={feature.id} title={feature.title} where={feature.where}
+            onClick={triggerId => openEntry(feature.id, triggerId)} />
+        ))}
+      </ul>
+    </section>
+  );
 
-  const renderFeature = (f: Feature) => {
-    const isOpen = searching || expanded.has(f.id);
-    const pal = PALETTE[f.color];
-    return (
-      <div
-        key={f.id}
-        className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden"
-      >
-        {/* Baris header — hanya judul + lokasi, tanpa deskripsi (agar tak terpotong) */}
-        <button
-          type="button"
-          onClick={() => !searching && toggleCard(f.id)}
-          aria-expanded={isOpen}
-          ref={f.id === initialTopic ? topicButton : undefined}
-          className="w-full text-left p-4 sm:p-5 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-        >
-          <div className={cn('w-11 h-11 shrink-0 rounded-xl flex items-center justify-center', pal.tint)}>
-            <f.Icon className={cn('w-5 h-5', pal.icon)} />
-          </div>
-          <h3 className="flex-1 min-w-0 text-base font-bold text-slate-900 dark:text-white leading-tight">
-            {f.title}
-          </h3>
-          <span className="hidden sm:inline-block shrink-0 text-[10px] font-bold uppercase tracking-tight text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full max-w-[40%] truncate">
-            {f.where}
-          </span>
-          {!searching && (
-            <ChevronDown size={18} className={cn('shrink-0 text-slate-400 transition-transform', isOpen && 'rotate-180')} />
-          )}
-        </button>
-
-        {/* Detail — collapsible */}
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              key="body"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
-              className="overflow-hidden"
-            >
-              <div className="px-4 sm:px-5 pb-5">
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 p-4 sm:p-5">
-                  {/* Badge lokasi untuk layar kecil */}
-                  <div className="sm:hidden mb-3">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-tight text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
-                      {f.where}
-                    </span>
-                  </div>
-
-                  {/* Ringkasan */}
-                  <p className="text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed mb-5">
-                    {f.what}
-                  </p>
-
-                  {/* Cara pakai */}
-                  <div className="flex items-center gap-2 mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                    <MousePointer2 size={13} className="text-indigo-500" /> Cara pakai
-                  </div>
-                  <ol className="list-decimal pl-5 space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed marker:text-slate-400 marker:font-bold">
-                    {f.steps.map((s, i) => <li key={i}>{s}</li>)}
-                  </ol>
-
-                  {/* Detail & catatan */}
-                  {f.detail && f.detail.length > 0 && (
-                    <>
-                      <div className="flex items-center gap-2 mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                        <Info size={13} className="text-indigo-500" /> Detail &amp; catatan
-                      </div>
-                      <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed marker:text-slate-300 dark:marker:text-slate-600">
-                        {f.detail.map((d, i) => <li key={i}>{d}</li>)}
-                      </ul>
-                    </>
-                  )}
-
-                  {/* Tips token */}
-                  {f.questions?.map(({ question, answer }) => (
-                    <details key={question} className="mt-3 rounded-lg border border-slate-200 px-3 dark:border-slate-700">
-                      <summary className="cursor-pointer py-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{question}</summary>
-                      <p className="pb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{answer}</p>
-                    </details>
-                  ))}
-                  {f.tip && (
-                    <div className="mt-5 flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 px-3 py-2.5">
-                      <Lightbulb size={15} className="text-amber-500 shrink-0 mt-0.5" />
-                      <p className="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">{f.tip}</p>
-                    </div>
-                  )}
-
-                  {/* Aksi buka */}
-                  {(f.view || f.actionKey) && (
-                    <div className="mt-5 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => runAction(f)}
-                        className="flex items-center gap-1.5 text-xs font-bold text-white bg-slate-900 dark:bg-white dark:text-slate-900 px-3.5 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all"
-                      >
-                        {f.openLabel ?? 'Buka'}
-                        <ArrowRight size={13} />
-                      </button>
-                    </div>
-                  )}
+  const renderBrowse = () => {
+    switch (location.kind) {
+      case 'home':
+        return (
+          <>
+            <section className="space-y-2" aria-labelledby="guide-categories">
+              <h2 id="guide-categories" className="font-semibold">Telusuri topik</h2>
+              <ul className={choicesClass}>
+                {GROUPS.map(group => (
+                  <GuideRow key={group.id} id={`group-${group.id}`} title={groupTitles.get(group.id) ?? group.title}
+                    onClick={triggerId => open({ kind: 'category', group: group.id }, triggerId)} />
+                ))}
+                <GuideRow id="index" title="Semua topik" onClick={triggerId => open({ kind: 'index' }, triggerId)} />
+              </ul>
+            </section>
+            {renderReferences(choicesClass)}
+          </>
+        );
+      case 'index':
+        return <>{GROUPS.map(group => renderGroup(group, true))}{renderReferences(listClass)}</>;
+      case 'category':
+        return GROUPS.filter(group => group.id === location.group).map(group => renderGroup(group, false));
+      case 'reference': {
+        if (location.reference === 'shortcuts') {
+          return (
+            <dl className={listClass}>
+              {SHORTCUTS.map(shortcut => (
+                <div key={shortcut.id} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-3 py-3">
+                  <dt className="max-w-full break-words"><kbd className="rounded bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-sm">{shortcut.key}</kbd></dt>
+                  <dd className="min-w-0 max-w-full break-words text-[var(--text-secondary)]">{shortcut.action}</dd>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
+              ))}
+            </dl>
+          );
+        }
+        const items: readonly { id: string; title: string; where?: string }[] = location.reference === 'small' ? SMALL_FEATURES : TIPS;
+        return (
+          <ul className={listClass}>
+            {items.map(item => (
+              <GuideRow key={item.id} id={item.id} title={item.title} where={item.where}
+                onClick={triggerId => openEntry(item.id, triggerId)} />
+            ))}
+          </ul>
+        );
+      }
+      case 'article':
+        return null;
+    }
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-24 pt-4 lg:pt-8">
-      {/* Header ringkas */}
-      <header className="mb-6">
-        <div className="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-full mb-4 text-[11px] font-bold tracking-widest uppercase border border-indigo-100 dark:border-indigo-500/20">
-          <Info size={13} /> Panduan Fitur
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-2">
-          Semua fitur AetherScribe
+    <div ref={section} className="@container mx-auto max-w-4xl space-y-6 px-4 py-6">
+      <header className="space-y-2">
+        {!searching && (previous || origin || location.kind !== 'home') && (
+          <button type="button" className={backClass} onClick={goBack}>
+            <ArrowLeft size={16} className="shrink-0" aria-hidden="true" />
+            Kembali ke {backLabel}
+          </button>
+        )}
+        <h1 ref={heading} tabIndex={-1} className="break-words text-xl font-semibold tracking-tight text-foreground @min-[36rem]:text-2xl">
+          {searching ? HOME_TITLE : guideTitle(location)}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium leading-relaxed max-w-2xl">
-          Ruang kerja menulis novel yang berjalan sepenuhnya di perangkat Anda (local-first). Cari fitur lewat kotak di bawah, atau telusuri per kategori. Klik tiap fitur untuk melihat cara pakai & detailnya.
-        </p>
+        {entry && entry.id !== PRIVACY.id && <p className="break-words text-sm text-[var(--text-secondary)]">{entry.where}</p>}
       </header>
 
-      {/* Toolbar: pencarian + kategori (sticky) */}
-      <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 mb-8">
-        <div className="relative mb-3">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari fitur… (mis. snapshot, konsistensi, ekspor, token)"
-            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              aria-label="Bersihkan pencarian"
-            >
-              <X size={16} />
+      {!entry && (
+        <div className="space-y-2" role="search" aria-label="Pencarian Panduan">
+          <label htmlFor="guide-query" className="block text-sm font-semibold">Cari di Panduan</label>
+          <div className="relative">
+            <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
+            <input
+              ref={input} id="guide-query" type="search" value={query}
+              onChange={event => {
+                const value = event.target.value;
+                if (!value.trim() && searching) clearQuery('input');
+                else dispatch({ type: 'query', query: value });
+              }}
+              placeholder="Cari fitur, tugas, atau pintasan"
+              className="min-h-11 w-full rounded-xl border border-slate-500 bg-[var(--bg-secondary)] pl-10 pr-12 text-base text-foreground placeholder:text-[var(--text-secondary)] dark:border-slate-400 [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {query && (
+              <button type="button" aria-label="Bersihkan pencarian" onClick={() => clearQuery('input')}
+                className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center rounded-r-xl text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]">
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {entry ? (
+        <article className="max-w-[70ch] space-y-5 break-words text-base leading-relaxed text-foreground">
+          <GuideArticle entry={entry} />
+          {!contextualArticle && articleAction && (articleAction.view || articleAction.actionKey) && (
+            <button type="button" onClick={event => runAction(articleAction, event.currentTarget)}
+              className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl bg-indigo-700 px-4 py-2 text-left text-sm font-semibold text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700">
+              {getGuideActionLabel(articleAction)}
+              <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
             </button>
           )}
-        </div>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {CATS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => { setCat(c.id); setQuery(''); }}
-              className={cn(
-                'shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
-                !searching && cat === c.id
-                  ? 'bg-indigo-500 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700',
-              )}
-            >
-              {c.label}
+          {contextualArticle && (
+            <button id={guideTriggerId('browse')} type="button" className={backClass}
+              onClick={() => open({ kind: 'home' }, guideTriggerId('browse'))}>
+              Telusuri Panduan
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Konten */}
-      <div className="space-y-12">
-        {noResults && (
-          <div className="text-center py-16">
-            <Search className="mx-auto mb-4 text-slate-300 dark:text-slate-700" size={40} />
-            <p className="text-slate-500 dark:text-slate-400 font-medium">Tidak ada fitur yang cocok dengan "{query}".</p>
-          </div>
-        )}
-
-        {/* Grup fitur */}
-        {groupsToRender.map((g) => {
-          const items = visibleFeatures.filter((f) => f.group === g.id);
-          if (items.length === 0) return null;
-          return (
-            <section key={g.id} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm', g.color)}>
-                  <g.Icon size={18} />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">{g.title}</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{g.subtitle}</p>
-                </div>
-              </div>
-              <div className="space-y-2.5">{items.map(renderFeature)}</div>
-            </section>
-          );
-        })}
-
-        {/* Fitur kecil & tersembunyi */}
-        {showSmall && visibleSmall.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm bg-slate-700">
-                <Puzzle size={18} />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Fitur Kecil & Tersembunyi</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Hal-hal mikro yang mudah lupa tapi mempercepat kerja.</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {visibleSmall.map((s) => (
-                <div key={s.title} className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight mb-1">{s.title}</h4>
-                  <p className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 mb-1.5">{s.where}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">{s.desc}</p>
-                </div>
+          )}
+        </article>
+      ) : searching ? (
+        <section aria-labelledby="guide-results" className="space-y-2">
+          <h2 id="guide-results" className="text-lg font-semibold">Hasil pencarian</h2>
+          <p role="status" className="break-words text-sm text-[var(--text-secondary)]">
+            {!validQuery ? 'Coba masukkan nama fitur, tugas, atau pintasan.'
+              : results.length ? `${results.length} hasil` : `Tidak ada hasil untuk “${query.trim()}”.`}
+          </p>
+          {results.length ? (
+            <ul className={listClass}>
+              {results.map(result => (
+                <GuideRow key={result.entry.id} id={result.entry.id} title={result.entry.title} where={result.entry.where}
+                  snippet={result.snippet} onClick={triggerId => openEntry(result.entry.id, triggerId)} />
               ))}
-            </div>
-          </section>
-        )}
-
-        {/* Tips efisiensi */}
-        {showTips && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm bg-amber-500">
-                <Lightbulb size={18} />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Tips Efisiensi & Token</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Maksimalkan AI dengan cara yang cerdas dan hemat.</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {TIPS.map((t) => (
-                <div key={t.title} className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex gap-3">
-                  <div className="bg-slate-50 dark:bg-slate-800 w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
-                    <t.Icon className={cn('w-4 h-4', t.color)} />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1 leading-tight">{t.title}</h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{t.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Shortcut & privasi */}
-        {showShortcuts && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm bg-indigo-600">
-                <Command size={18} />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">Shortcut & Keamanan</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Navigasi cepat dan bagaimana data Anda dijaga.</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <div className="space-y-3">
-                  {SHORTCUTS.map((item) => (
-                    <div key={item.key} className="flex items-center justify-between gap-4">
-                      <span className="text-sm text-slate-600 dark:text-slate-400 font-medium">{item.action}</span>
-                      <kbd className="min-w-10 text-center bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-700 px-2 py-1 rounded text-xs font-mono font-bold text-slate-700 dark:text-slate-300 shrink-0">
-                        {item.key}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <ShieldCheck className="text-emerald-500" size={20} />
-                  <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">Privasi & Keamanan</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Semua naskah dan kunci API disimpan <strong>lokal di browser</strong> (tidak ada server penyimpanan). Teks hanya dikirim ke penyedia AI yang Anda pilih saat sebuah fitur AI dijalankan.
-                </p>
-                <div className="space-y-2 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                  <div className="flex items-center gap-2"><ChevronDown size={12} className="-rotate-90" /> Data tersimpan di perangkat (local-first)</div>
-                  <div className="flex items-center gap-2"><ChevronDown size={12} className="-rotate-90" /> Kunci API milik Anda (BYOK)</div>
-                  <div className="flex items-center gap-2"><ChevronDown size={12} className="-rotate-90" /> Backup otomatis + sinkronisasi Drive opsional</div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Footer CTA ringkas */}
-        {!searching && cat === 'all' && (
-          <footer className="text-center py-10 border-t border-slate-100 dark:border-slate-800">
-            <BookOpen className="mx-auto mb-4 text-slate-300 dark:text-slate-700" size={40} />
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Butuh bantuan lebih?</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed font-medium">
-              Tanyakan langsung ke Studio Asisten tentang alur kerja atau fitur mana pun.
-            </p>
-            <button
-              type="button"
-              onClick={() => setViewMode('brainstorm')}
-              className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-all hover:opacity-90 active:scale-95"
-            >
-              Buka Studio Asisten
-              <ArrowRight size={15} />
-            </button>
-          </footer>
-        )}
-      </div>
+            </ul>
+          ) : (
+            <>
+              {validQuery && <p>Coba nama fitur atau istilah yang lebih singkat.</p>}
+              <button type="button" className={backClass} onClick={() => clearQuery('heading')}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                Kembali ke {location.kind === 'home' ? 'Panduan' : guideTitle(location)}
+              </button>
+            </>
+          )}
+        </section>
+      ) : (
+        <>
+          {origin && !getGuideEntry(origin.topic) && <p role="status">Topik panduan tidak tersedia. Cari topik lain atau pilih kategori.</p>}
+          {renderBrowse()}
+        </>
+      )}
     </div>
   );
 }

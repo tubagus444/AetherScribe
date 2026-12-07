@@ -27,12 +27,15 @@ for (const width of [1280, 390]) {
     await help.click();
     await expect(page.getByLabel('Apa yang ingin kamu ingat untuk nanti?')).toHaveValue('Raka berjanji pulang');
     await help.click();
-    await page.getByRole('button', { name: 'Baca panduan lengkap Janji Plot' }).click();
-    const topic = page.getByRole('button', { name: /^Janji Plot/, expanded: true });
+    const guideTrigger = page.getByRole('button', { name: 'Baca panduan lengkap Janji Plot' });
+    await guideTrigger.click();
+    const topic = page.getByRole('heading', { name: /^Janji Plot/, level: 1 });
+    await expect(topic).toBeFocused();
     await expect(topic).toBeInViewport();
     await page.getByText('Mengapa hasilnya nol, padahal surat itu ada?', { exact: true }).click();
     await expect(page.getByText(/Jika kamu melacak “amplop biru”/)).toBeVisible();
-    await topic.locator('..').getByRole('button', { name: 'Buka', exact: true }).click();
+    await page.getByRole('button', { name: 'Kembali ke Janji Plot', exact: true }).click();
+    await expect(guideTrigger).toBeFocused();
     await expect(page.getByLabel('Apa yang ingin kamu ingat untuk nanti?')).toHaveValue('Raka berjanji pulang');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     const note = page.getByRole('heading', { name: 'Raka berjanji pulang' });
