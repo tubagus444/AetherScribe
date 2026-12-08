@@ -2,8 +2,6 @@
 
 ## Prioritas implementasi
 
-Belum ada paket implementasi berikutnya yang dijadwalkan.
-
 ## Pekerjaan selesai
 
 - [Pasangan anggota dalam hubungan faksi](docs/reports/audits/2026-12-07-pasangan-hubungan-faksi.md) selesai pada 7 Desember 2026.
@@ -53,15 +51,15 @@ pemulihan sudah lulus dengan proyek contoh **Lonceng Ketiga**.
 
 Daftar ini berisi pengingat. Setiap pekerjaan baru perlu ditinjau saat kondisi di kolom kanan muncul.
 
-| Pekerjaan | Pemicu |
-| --- | --- |
-| [DB09 — Identitas global dan pelacakan perubahan](docs/archive/2026-11-18-database-improvement-plan.md#db09--identitas-global-dan-pelacakan-perubahan-bersyarat) | Kebutuhan sinkronisasi atau penggabungan perangkat sudah jelas. |
-| [DB10 — Pembuktian migrasi](docs/archive/2026-11-18-database-improvement-plan.md#db10--pembuktian-migrasi-bersyarat) | Target migrasi sudah dipilih. |
-| Migrasi data bertahap | Jika pembaruan aplikasi harus mengubah banyak data lama, misalnya ribuan bab, proses sedikit demi sedikit agar penggunaan memori tetap rendah. |
-| Font PDF untuk aksara non-Latin | Jika aksara tertentu, misalnya huruf Jepang, muncul sebagai kotak kosong di PDF karena font belum mendukungnya, tambahkan font yang sesuai dan uji hasil ekspornya. |
-| Pemisahan bagian Atlas lainnya | Tinjau menu atau jendela edit tertentu saat perubahan di bagian itu sulit dilakukan karena kodenya bercampur dengan fungsi lain. |
-| Optimasi backup lanjutan | Jika pengukuran menunjukkan pencadangan lambat saat mengumpulkan naskah atau gambar, memakai terlalu banyak memori, atau terganggu saat beberapa tab terbuka, perbaiki bagian yang bermasalah. |
-| [Tinjau kembali referensi lintas novel](docs/reports/audits/2026-11-29-referensi-codex-novel-lain.md#kapan-pengembangan-layak-dibuka-kembali) | Penulis berulang kali menyalin fakta, perlu mencari kutipan di naskah sumber, atau mengoreksi fakta yang sama di beberapa buku. Pilih tindak lanjut sesuai kendala yang muncul. |
+| Pekerjaan                                                                                                                                                        | Pemicu                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [DB09 — Identitas global dan pelacakan perubahan](docs/archive/2026-11-18-database-improvement-plan.md#db09--identitas-global-dan-pelacakan-perubahan-bersyarat) | Kebutuhan sinkronisasi atau penggabungan perangkat sudah jelas.                                                                                                                                |
+| [DB10 — Pembuktian migrasi](docs/archive/2026-11-18-database-improvement-plan.md#db10--pembuktian-migrasi-bersyarat)                                             | Target migrasi sudah dipilih.                                                                                                                                                                  |
+| Migrasi data bertahap                                                                                                                                            | Jika pembaruan aplikasi harus mengubah banyak data lama, misalnya ribuan bab, proses sedikit demi sedikit agar penggunaan memori tetap rendah.                                                 |
+| Font PDF untuk aksara non-Latin                                                                                                                                  | Jika aksara tertentu, misalnya huruf Jepang, muncul sebagai kotak kosong di PDF karena font belum mendukungnya, tambahkan font yang sesuai dan uji hasil ekspornya.                            |
+| Pemisahan bagian Atlas lainnya                                                                                                                                   | Tinjau menu atau jendela edit tertentu saat perubahan di bagian itu sulit dilakukan karena kodenya bercampur dengan fungsi lain.                                                               |
+| Optimasi backup lanjutan                                                                                                                                         | Jika pengukuran menunjukkan pencadangan lambat saat mengumpulkan naskah atau gambar, memakai terlalu banyak memori, atau terganggu saat beberapa tab terbuka, perbaiki bagian yang bermasalah. |
+| [Tinjau kembali referensi lintas novel](docs/reports/audits/2026-11-29-referensi-codex-novel-lain.md#kapan-pengembangan-layak-dibuka-kembali)                    | Penulis berulang kali menyalin fakta, perlu mencari kutipan di naskah sumber, atau mengoreksi fakta yang sama di beberapa buku. Pilih tindak lanjut sesuai kendala yang muncul.                |
 
 ## Ide diparkir
 
