@@ -52,6 +52,7 @@ describe('pencarian Panduan', () => {
     ['mulai menulis novel', 'start-writing'], ['buat tokoh baru', 'create-character'],
     ['ubah kalimat', 'editor'], ['tokoh lama tidak muncul', 'continuity'],
     ['mengingat petunjuk', 'promises'], ['hemat biaya AI', 'save-tokens'],
+    ['catat janji saat muncul', 'promises'], ['apa isi surat ibu raka', 'promises'],
     ['kembalikan naskah', 'backup'], ['kembalikan versi bab', 'snapshots'],
     ['perayaan tahunan', 'annual-festival'],
     ['@', 'shortcut-mention'],

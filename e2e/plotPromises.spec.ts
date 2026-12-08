@@ -32,6 +32,7 @@ for (const width of [1280, 390]) {
     const topic = page.getByRole('heading', { name: /^Janji Plot/, level: 1 });
     await expect(topic).toBeFocused();
     await expect(topic).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Buka Janji Plot', exact: true })).toHaveCount(0);
     await page.getByText('Mengapa hasilnya nol, padahal surat itu ada?', { exact: true }).click();
     await expect(page.getByText(/Jika kamu melacak “amplop biru”/)).toBeVisible();
     await page.getByRole('button', { name: 'Kembali ke Janji Plot', exact: true }).click();

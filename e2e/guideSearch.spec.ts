@@ -128,12 +128,56 @@ test('menelusuri kategori dan referensi lalu kembali ke baris asal', async ({ pa
   await expect(calendar).toBeVisible();
   await page.getByRole('button', { name: 'Kembali ke Panduan', exact: true }).click();
   await expect(category).toBeFocused();
-  await page.getByRole('button', { name: 'Semua topik' }).click();
+  const index = page.getByRole('button', { name: 'Lihat semua topik', exact: true });
+  await index.click();
   const reference = page.getByRole('button', { name: 'Privasi & data' });
   await reference.click();
   await expect(page.getByText(/Gunakan kunci API milik Anda/)).toBeVisible();
   await page.getByRole('button', { name: 'Kembali ke Semua topik' }).click();
   await expect(reference).toBeFocused();
+  await page.getByRole('button', { name: 'Kembali ke Panduan', exact: true }).click();
+  await expect(index).toBeFocused();
+});
+
+test('panduan mulai menulis bisa dibuka dari beranda dan mengembalikan fokus', async ({ page }) => {
+  const start = page.getByRole('button', { name: 'Mulai menulis novel', exact: true });
+  await expect(start).toHaveAccessibleDescription(/bab pertama/);
+  await start.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Mulai menulis novel' })).toBeFocused();
+  await expect(page.getByRole('article')).toContainText('pilih bab dari sidebar');
+  await expect(page.getByRole('button', { name: 'Buka Editor Naskah' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kembali ke Panduan', exact: true }).press('Enter');
+  await expect(start).toBeFocused();
+});
+
+test('memilih Janji Plot dari kategori dan membaca langkahnya pada ponsel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('div.fixed.inset-0.z-40.backdrop-blur-sm').click({ position: { x: 370, y: 400 } });
+  await page.getByTitle('Mode Gelap').click();
+  const category = page.getByRole('region', { name: 'Telusuri topik' })
+    .getByRole('button', { name: 'Analisis & Naskah', exact: true });
+  await category.click();
+  await expect(page.getByRole('heading', { name: 'Analisis & Naskah', exact: true })).toBeFocused();
+  const topicList = page.getByRole('region', { name: 'Analisis & Naskah', exact: true });
+  await expect(topicList.getByRole('button', { name: /^Timeline Cerita/ })).toContainText('Dunia & Lore → Timeline');
+  const promises = topicList.getByRole('button', { name: 'Janji Plot', exact: true });
+  await expect(promises).toHaveAccessibleDescription(/lacak petunjuk/);
+  await promises.press('Enter');
+
+  const article = page.getByRole('article');
+  await expect(page.getByRole('heading', { name: 'Janji Plot', level: 1 })).toBeFocused();
+  await expect(article.getByRole('heading', { level: 3 })).toHaveText([
+    'Catat janji saat muncul', 'Tinjau saat menyusun bab berikutnya', 'Tandai selesai setelah terjawab',
+  ]);
+  const action = article.getByRole('button', { name: 'Buka Janji Plot', exact: true });
+  const faq = article.getByRole('region', { name: 'Pertanyaan umum' });
+  expect((await action.boundingBox())!.y).toBeLessThan((await faq.boundingBox())!.y);
+  await faq.getByText('Mengapa hasilnya nol, padahal surat itu ada?', { exact: true }).click();
+  await expect(faq.getByText(/Jika kamu melacak “amplop biru”/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.getByRole('button', { name: 'Kembali ke Analisis & Naskah' }).click();
+  await expect(promises).toBeFocused();
 });
 
 test('membedakan kueri kosong, tanda, pintasan dan pencarian global', async ({ page }) => {
@@ -190,6 +234,9 @@ test('kategori dapat dipindai pada 320 px dan ukuran teks 200%', async ({ page }
     expect(grid).toEqual({ columns: 1, fits: true });
     const category = categories.getByRole('button', { name: 'Progres, Data & Ekspor' });
     expect((await category.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(category).toHaveAccessibleDescription(/cadangan dan ekspor|cadangan, dan ekspor/);
+    const index = categories.getByRole('button', { name: 'Lihat semua topik' });
+    expect((await index.boundingBox())!.y).toBeGreaterThan((await category.boundingBox())!.y);
   };
   await checkLayout();
   await page.setViewportSize({ width: 640, height: 850 });
@@ -219,7 +266,7 @@ test('ganti proyek dari bantuan kontekstual melepas asal Panduan', async ({ page
     await db.projects.add({ name: 'Naskah Pengganti', description: '', createdAt: 1, lastOpened: 1 });
   });
   await page.getByRole('searchbox', { name: 'Cari di Panduan' }).fill('Janji Plot');
-  await page.getByRole('region', { name: 'Hasil pencarian' }).getByRole('button', { name: /^Janji Plot Menu:/ }).click();
+  await page.getByRole('region', { name: 'Hasil pencarian' }).getByRole('button', { name: /^Janji Plot Analisis & Naskah/ }).click();
   await page.getByRole('button', { name: 'Buka Janji Plot', exact: true }).click();
   await page.getByText('Cara menggunakan', { exact: true }).click();
   await page.getByRole('button', { name: 'Baca panduan lengkap Janji Plot' }).click();

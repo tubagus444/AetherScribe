@@ -4,6 +4,12 @@ Catatan riwayat perubahan arsitektur, fitur, perbaikan bug, dan dokumentasi di r
 
 ---
 
+## 2026-12-08
+
+- **Panduan Pengguna** memperjelas pilihan topik di **Analisis & Naskah**. Artikel **Janji Plot** memberi judul pada setiap langkah, menempatkan aksi membuka fitur setelah langkah, dan mengelompokkan pertanyaan umum.
+
+- **Panduan Pengguna** menampilkan deskripsi dan ikon kategori, akses langsung ke **Mulai menulis novel**, serta **Lihat semua topik** di luar grid kategori. Referensi tersedia sebagai daftar ringkas.
+
 ## 2026-12-07
 
 - **Panduan Pengguna** membuka beranda ringkas dengan kategori, indeks, dan referensi. Satu pilihan membuka satu artikel atau jawaban. Kembali ke daftar memulihkan posisi dan fokus. Bantuan dari lima panel langsung menuju artikelnya dan menyediakan tombol kembali ke fitur asal.

@@ -8,6 +8,7 @@ Gunakan [referensi aplikasi](../README.md) untuk perilaku saat ini dan
 
 | Periode | Laporan |
 | --- | --- |
+| Panduan Pengguna 8 Desember 2026 | [Verifikasi penyempurnaan beranda](audits/2026-12-08-beranda-panduan.md) |
 | Panduan Pengguna 7 Desember 2026 | [Audit UI/UX dan kelayakan redesign Guide Panel](audits/2026-12-07-audit-panduan-pengguna.md) · [Verifikasi tahap 1](audits/2026-12-07-panduan-tahap-1.md) · [Review dan validasi tahap 2](audits/2026-12-07-panduan-tahap-2.md) · [Rancangan UI/UX tahap 3](audits/2026-12-07-panduan-tahap-3.md) · [Rencana teknis tahap 4](audits/2026-12-07-panduan-tahap-4.md) · [Implementasi dan verifikasi tahap 5](audits/2026-12-07-panduan-tahap-5.md) |
 | Hubungan anggota Faksi 7 Desember 2026 | [Verifikasi pasangan anggota, arah hubungan, dan label Kanvas](audits/2026-12-07-pasangan-hubungan-faksi.md) |
 | Detail Codex di Faksi 7 Desember 2026 | [Verifikasi dialog dan pemulihan posisi panel](audits/2026-12-07-detail-codex-di-faksi.md) |

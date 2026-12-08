@@ -956,10 +956,17 @@ Konflik dengan cadangan Drive yang lebih baru perlu persetujuan di dialog aplika
 
 ## Panduan Pengguna dan pencarian bantuan
 
-Buka **Panduan Penggunaan** dari footer sidebar. Pilih kategori untuk
-menelusuri judul, buka indeks **Semua topik**, atau pilih referensi fitur kecil,
+Buka **Panduan Penggunaan** dari footer sidebar. Pilih **Mulai menulis novel**
+untuk membaca langkah membuka novel dan menulis bab pertama. Setiap kategori
+memberi contoh topik yang bisa dibaca. Pilih kategori untuk menelusuri judul,
+buka indeks lewat **Lihat semua topik**, atau pilih referensi fitur kecil,
 tips, pintasan dan gestur, serta privasi dan data. Pilih satu judul untuk
 membaca isinya. Tombol kembali memulihkan baris dan posisi daftar yang dibuka.
+
+Kategori **Analisis & Naskah** menjelaskan kegunaan Peta Kontinuitas,
+Janji Plot, dan Gaya Prosa. Artikel **Janji Plot** memakai judul di setiap
+langkah contoh Raka dan mengelompokkan pertanyaan umum. Saat dibuka dari
+daftar atau pencarian, tombol **Buka Janji Plot** tersedia setelah langkah.
 
 Ketik nama fitur, kebutuhan, atau pintasan untuk mencari di seluruh Panduan,
 termasuk ketika membuka kategori. Pencarian lokal mencakup artikel, bagian

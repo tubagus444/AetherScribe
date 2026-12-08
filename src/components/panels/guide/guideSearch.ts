@@ -33,7 +33,12 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
   ...FEATURES.flatMap(feature => [
     {
       id: feature.id, title: feature.title, where: feature.where, desc: feature.what, aliases: feature.aliases,
-      body: [...feature.steps, ...feature.detail ?? [], ...feature.tip ? [feature.tip] : []], feature,
+      body: [
+        ...feature.steps.map(step => typeof step === 'string' ? step : `${step.title}. ${step.text}`),
+        ...feature.detail ?? [],
+        ...feature.tip ? [feature.tip] : [],
+      ],
+      feature,
     },
     ...feature.questions?.map(faq => ({
       id: `${feature.id}-${faq.id}`, title: faq.question, where: feature.title, desc: faq.answer, parent: feature,

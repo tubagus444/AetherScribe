@@ -20,7 +20,8 @@ export interface Feature {
   title: string;
   where: string;          // lokasi/menu tempat fitur diakses
   what: string;           // apa gunanya (ringkas)
-  steps: string[];        // cara pakai
+  steps: (string | { title: string; text: string })[];
+  browseSummary?: string;
   detail?: string[];      // detail & catatan mendalam
   aliases?: string[];
   questions?: { id: string; question: string; answer: string }[];
@@ -41,11 +42,11 @@ export interface SmallFeature {
 }
 
 export const GROUPS: { id: GroupId; title: string; subtitle: string }[] = [
-  { id: 'write',    title: 'Menulis & Editor',        subtitle: 'Kanvas utama dan semua alat penyuntingan.' },
-  { id: 'world',    title: 'Dunia, Lore & Codex',     subtitle: 'Bangun kanon cerita: karakter, tempat, aturan.' },
-  { id: 'analysis', title: 'Analisis & Konsistensi',  subtitle: 'Deteksi plot hole & analitik naskah — sebagian nol token.' },
-  { id: 'ai',       title: 'AI & Asisten',            subtitle: 'Partner kreatif, otomasi, dan pengaturan kecerdasan.' },
-  { id: 'output',   title: 'Progres, Data & Ekspor',  subtitle: 'Lacak target, cadangkan, dan terbitkan.' },
+  { id: 'write', title: 'Menulis', subtitle: 'Editor, catatan, dan revisi.' },
+  { id: 'world', title: 'Dunia & Codex', subtitle: 'Tokoh, Atlas, Peta Relasi, dan Graf Lore.' },
+  { id: 'analysis', title: 'Analisis & Naskah', subtitle: 'Kontinuitas, Janji Plot, dan Gaya Prosa.' },
+  { id: 'ai', title: 'Asisten AI', subtitle: 'Diskusi AI, Nova, dan Snippet.' },
+  { id: 'output', title: 'Progres, Data & Ekspor', subtitle: 'Rencana bab, target menulis, cadangan, dan ekspor naskah.' },
 ];
 
 export const FEATURES: Feature[] = [
@@ -465,7 +466,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'timeline', group: 'analysis', view: 'timeline',
     title: 'Timeline Cerita',
-    where: 'Dunia & Lore ? Timeline',
+    where: 'Dunia & Lore → Timeline',
     what: 'Kronologi peristiwa untuk mencegah plot hole dan urutan kejadian yang bertabrakan.',
     steps: [
       'Tambahkan peristiwa penting beserta urutan/waktunya.',
@@ -482,6 +483,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'continuity', group: 'analysis', view: 'continuity',
     title: 'Peta Kontinuitas',
+    browseSummary: 'Tinjau jeda penyebutan tokoh dan kecocokan peristiwa dengan Linimasa.',
     aliases: ['tokoh lama tidak muncul', 'tokoh lama tidak disebut'],
     where: 'Analisis & Naskah → Kontinuitas',
     what: 'Gunakan Kontinuitas saat membaca ulang beberapa bab, terutama setelah mengubah nama tokoh, memindahkan adegan, atau menyusun kilas balik. Panel ini mencari nama dan alias Codex di teks bab serta membandingkan catatan Linimasa. Setiap kartu menunjukkan sesuatu yang bisa kamu periksa sebelum memutuskan apakah cerita perlu diubah.',
@@ -502,7 +504,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'arc', group: 'analysis', view: 'continuity', openLabel: 'Buka Peta Kontinuitas',
     title: 'Lensa Karakter',
-    where: 'Analisis & Naskah ? Kontinuitas',
+    where: 'Analisis & Naskah → Kontinuitas',
     what: 'Analitik per-karakter (nol token): porsi layar tiap bab, absensi terlama, bab ber-POV, dan ko-kemunculan.',
     steps: [
       'Jalankan Pindai Kontinuitas, lalu klik nama karakter di bagian Peta kemunculan karakter untuk membuka lensanya.',
@@ -516,6 +518,7 @@ export const FEATURES: Feature[] = [
   {
     id: 'prose', group: 'analysis', view: 'prose',
     title: 'Gaya Prosa',
+    browseSummary: 'Periksa pengulangan kata dan bandingkan gaya antar bab.',
     where: 'Analisis & Naskah → Gaya Prosa',
     what: 'Buka saat merevisi draf untuk membaca ulang pengulangan kata dan membandingkan gaya antar bab.',
     steps: [
@@ -546,13 +549,23 @@ export const FEATURES: Feature[] = [
   {
     id: 'promises', group: 'analysis', view: 'promises',
     title: 'Janji Plot',
+    browseSummary: 'Catat misteri dan lacak petunjuk yang masih menunggu pengungkapan.',
     aliases: ['mengingat petunjuk', 'ingat petunjuk cerita'],
-    where: 'Menu: Janji Plot',
-    what: 'Gunakan Janji Plot untuk mengingat hal yang membuat pembaca menunggu kelanjutannya, seperti janji tokoh, ramalan, atau misteri. Catat dalam satu kalimat, lihat kembali saat menyusun bab berikutnya, lalu tandai selesai ketika cerita sudah memberi jawaban. Kalau ingin tahu di bab mana petunjuk disebut, kamu juga bisa melacak kata kunci atau nama dan alias dari Codex.',
+    where: 'Analisis & Naskah → Janji Plot',
+    what: 'Catat janji tokoh, ramalan, atau misteri yang masih menunggu jawaban. Kamu juga bisa melacak kata kunci atau nama dan alias Codex untuk menemukan bab yang menyebut petunjuknya.',
     steps: [
-      'Di Bab 2, Raka menemukan surat dari ibunya. Ia mengenali tulisan tangannya, lalu buru-buru menyimpan surat itu. Pilih “Catat janji plot”, tulis “Apa isi surat ibu Raka?”, lalu pilih “Simpan”. Kamu boleh mencari jawabannya nanti.',
-      'Saat merencanakan Bab 5, buka “Yang masih terbuka”. Mungkin Raka sudah mengeluarkan surat itu, tetapi belum membacanya. Biarkan catatannya terbuka selama pembaca masih menunggu jawaban.',
-      'Di Bab 8, Raka akhirnya membaca surat itu dan pembaca mengetahui mengapa ibunya pergi. Sekarang pilih “Tandai selesai”. Jika kamu mengubah adegan dan menunda pengungkapan, pilih “Ditutup”, lalu “Buka kembali”.',
+      {
+        title: 'Catat janji saat muncul',
+        text: 'Di Bab 2, Raka menemukan surat dari ibunya. Pilih “Catat janji plot”, tulis “Apa isi surat ibu Raka?”, lalu pilih “Simpan”. Kamu boleh mencari jawabannya nanti.',
+      },
+      {
+        title: 'Tinjau saat menyusun bab berikutnya',
+        text: 'Saat merencanakan Bab 5, buka “Yang masih terbuka”. Jika Raka sudah mengeluarkan surat itu tetapi belum membacanya, biarkan catatan terbuka.',
+      },
+      {
+        title: 'Tandai selesai setelah terjawab',
+        text: 'Di Bab 8, Raka membaca surat itu dan pembaca tahu mengapa ibunya pergi. Pilih “Tandai selesai”. Jika pengungkapan ditunda, pilih “Ditutup”, lalu “Buka kembali”.',
+      },
     ],
     questions: [
       { id: 'quick-idea', question: 'Bagaimana kalau aku hanya ingin mengingat satu ide?', answer: 'Biarkan “Atur pelacakan dan detail” tertutup. Kalau sudah punya rencana, kamu bisa mengisinya belakangan. “Bab awal” mencatat tempat kamu memperkenalkan surat itu. “Kapan ingin diselesaikan?” bisa diisi dengan patokan bebas seperti “sebelum Raka pulang”. Jika kamu memutuskan menghapus alur surat dari cerita, pilih “Tinggalkan”. Catatannya tetap bisa ditemukan di “Ditutup”.' },
